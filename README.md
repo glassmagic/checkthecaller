@@ -61,7 +61,7 @@ The film's wording follows the presentation: the choice is *say yes* versus *say
 
 ## QR code film
 
-A third menu choice, *Try the QR code scam film*, opens `#qr`. It follows the phone film's format but is built from three separate videos in `assets/QRScamAssets/` rather than one video with a branch point: `QRFraudPart1.m4v` (about 54 seconds) is the lead-in, and `QR Fraud Answer 1.m4v` and `QR Fraud Answer 2.m4v` (about 14 and 17 seconds) are the alternative endings. The filenames, spaces included, are referenced in `qr.js` and `scripts/site.py`; if you replace a video, keep its name or update both.
+A third menu choice, *View the interactive QR code scam film*, opens `#qr`. It follows the phone film's format but is built from three separate videos in `assets/QRScamAssets/` rather than one video with a branch point: `QRFraudPart1.m4v` (about 54 seconds) is the lead-in, and `QR Fraud Answer 1.m4v` and `QR Fraud Answer 2.m4v` (about 14 and 17 seconds) are the alternative endings. The filenames, spaces included, are referenced in `qr.js` and `scripts/site.py`; if you replace a video, keep its name or update both.
 
 **The story.** A man replaces the QR code on a car park payment sign, and on a pub menu, with his own stickers. A driver scans the car park one and reaches a convincing payment page at `townpark-pay.example`, while the sign prints `townpark.example`. The lead-in stops on a frame with the A and B wording and "What would you do?" already in the picture.
 
