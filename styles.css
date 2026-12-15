@@ -342,6 +342,7 @@ h1 span { color: var(--yellow); }
 .scam-examples { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .scam-examples li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: .85rem; min-height: 3rem; }
 .scam-examples a { overflow-wrap: anywhere; }
+.scam-panel > p { margin-top: 1rem; }
 .scam-example-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: white; color: var(--scam-accent); }
 .scam-example-icon svg { width: 28px; height: 28px; }
 .scam-example-icon img { display: block; width: 30px; height: auto; }
