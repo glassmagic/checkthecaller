@@ -19,7 +19,6 @@
   --lavender: #e9e2f2;
   --leaf: #def2e6;
   --cream: #fdf1d2;
-  --tan: #e6d2b5;
   --grey: #ebeff0;
   --accent: var(--yellow);
   --white: #fff;
@@ -332,7 +331,6 @@ h1 span { color: var(--yellow); }
 .scam-panel-ai { --scam-accent: var(--teal); background: var(--mint); }
 .scam-panel-qr { --scam-accent: var(--purple); background: var(--lavender); }
 .scam-panel-email { --scam-accent: var(--purple); background: var(--lavender); }
-.scam-panel-tan { --scam-accent: var(--purple); background: var(--tan); }
 .scam-panel { box-shadow: inset 0 4px 0 var(--scam-accent); }
 .scam-panel-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .scam-panel-heading h3 { margin: 0; font-size: 1.2em; line-height: 1.2; color: var(--scam-accent); }
