@@ -13,6 +13,7 @@
   --yellow-ink: #8a5a00;
   --purple: #6a4d8f;
   --green: #2d9f5a;
+  --green-dark: #1b6e3c;
   --charcoal: #1f2a2b;
   --mint: #dcf0ef;
   --peach: #fde2db;
@@ -98,7 +99,7 @@ h1 span { color: var(--yellow); }
 .access-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; font-weight: 700; font-size: 1.1rem; }
 .access-brand img { flex-shrink: 0; }
 .access-card h1, .hub-card h1 { font-size: 2rem; line-height: 1.15; margin-bottom: 14px; }
-.hub-card h1 { text-align: center; color: var(--green); }
+.hub-card h1 { text-align: center; color: var(--green-dark); }
 .access-card > p, .hub-lead { color: var(--muted); }
 #access-form { display: grid; gap: 10px; margin-top: 26px; }
 #access-form label { font-weight: 700; font-size: 1.1rem; }
