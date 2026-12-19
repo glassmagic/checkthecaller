@@ -1,6 +1,7 @@
 dist/
 .dist-build-*/
 local/
+/local-advert/
 .local-build-*/
 .preview-servers/
 .mcp_memory/
