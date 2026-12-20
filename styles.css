@@ -96,7 +96,8 @@ h1 span { color: var(--yellow); }
 .access-page, .hub { min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; }
 .access-card, .hub-card { width: 100%; max-width: 560px; padding: 36px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px #03302e55; }
 .hub-card { max-width: 720px; }
-.access-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; font-weight: 700; font-size: 1.1rem; }
+.access-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 28px; font-weight: 700; font-size: 1.1rem; }
+.access-brand strong { font-style: italic; }
 .access-brand img { flex-shrink: 0; }
 .access-card h1, .hub-card h1 { font-size: 2rem; line-height: 1.15; margin-bottom: 14px; }
 .hub-card h1 { text-align: center; color: var(--black); }
@@ -109,7 +110,7 @@ h1 span { color: var(--yellow); }
 #access-submit { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 58px; margin-top: 8px; font-size: 1rem; }
 .access-error { color: #b3391f; font-weight: 700; line-height: 1.45; }
 .access-card .access-support { margin-top: 24px; font-size: .95rem; line-height: 1.5; }
-.hub-card .eyebrow { margin-bottom: .4rem; }
+.hub-card .eyebrow { margin-bottom: .4rem; text-align: center; }
 .hub-choices { display: grid; gap: 14px; margin-top: 24px; }
 .hub-choice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 18px; text-align: left; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
 .hub-choice:hover:enabled { border-color: var(--teal); background: var(--mint); }
