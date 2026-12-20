@@ -87,13 +87,13 @@ Only an explicit list of public files is copied. Source scripts, tests, local me
 
 Source repository: [glassmagic/checkthecaller](https://github.com/glassmagic/checkthecaller). The SSH remote is `git@github.com:glassmagic/checkthecaller.git`.
 
-Production: [checkthecaller.netlify.app](https://checkthecaller.netlify.app). Manage the site in the [Netlify dashboard](https://app.netlify.com/projects/checkthecaller). It belongs to the same Netlify team as Playgraze (`adampowell-is`), with site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`.
+Production: [staysaferonline.co.uk](https://staysaferonline.co.uk), also served at [checkthecaller.netlify.app](https://checkthecaller.netlify.app). Manage the site in the [Netlify dashboard](https://app.netlify.com/projects/checkthecaller). It belongs to the same Netlify team as Playgraze (`adampowell-is`), with site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`.
 
 The workflow follows Playgraze: make changes on a feature branch, open a ready-for-review pull request, review its Netlify Deploy Preview, then merge on GitHub to publish. The user handles merges. The initial import seeded the empty repository's `main` branch; subsequent changes go through PRs.
 
 Netlify is connected directly to GitHub, so no GitHub Actions deployment workflow or deployment token in the repository is needed. Settings are stored in Netlify, as they are for Playgraze:
 
-PR previews use `https://deploy-preview-<PR number>--checkthecaller.netlify.app`. Netlify is configured to add their status and URL to the GitHub PR. The custom domain `checkthecaller.co.uk` is also configured in Netlify.
+PR previews use `https://deploy-preview-<PR number>--checkthecaller.netlify.app`. Netlify is configured to add their status and URL to the GitHub PR. The primary custom domain is `staysaferonline.co.uk`; the former domain `checkthecaller.co.uk` (and `www`) stays attached as an alias and `_redirects` sends it there with a 301. DNS for both is managed at Fasthosts.
 
 Repository events are delivered through the Netlify GitHub App, which must have access to `checkthecaller`. There is no repository-level Netlify webhook; the old legacy webhook prevented builds and was removed when the repository was re-linked. Native GitHub App notifications report build status, checks and preview links. No Actions deployment workflow is needed.
 

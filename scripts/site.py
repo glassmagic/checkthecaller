@@ -21,7 +21,7 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_FILES = (
-    "index.html", "styles.css", "app.js", "qr.js", "access.js", "presentation.js", "speaker.enc.json", "_headers",
+    "index.html", "styles.css", "app.js", "qr.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
     "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",
     "assets/fonts/Carlito-Regular.woff2", "assets/fonts/Carlito-Bold.woff2", "assets/fonts/OFL.txt",

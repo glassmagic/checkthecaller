@@ -2,6 +2,10 @@
 
 This is the static fraud-awareness site in `glassmagic/checkthecaller`, aimed at older viewers. It uses plain HTML, CSS and JavaScript plus two supplied videos. After the shared code, a menu offers three parts: an HTML presentation (*Staying Safer in an ever Changing Digital World*, 16 pages), the *Check the Caller* phone scam film and a QR code scam film. Keep the large text, clear controls, 30-second choice, both endings and optional commentary replay. Keep explanations over the film and avoid automatic page scrolling.
 
+## Domain change (19 December 2026)
+
+The live site moved from `checkthecaller.co.uk` to **`https://staysaferonline.co.uk`**. Use the new domain in anything you write, check or report (deploy verification, links, copy, docs). The old domain still works but only as a 301 redirect via `_redirects`; do not treat it as the production address or remove the redirect. The Netlify project name, its `checkthecaller.netlify.app` subdomain, the site ID, the GitHub repository and the film's title *Check the Caller* are unchanged. Netlify's project switcher now labels this project `staysaferonline.co.uk`; it is still the same site.
+
 ## GitHub workflow
 
 - Since October 2026 the workflow is direct commits to `main`: make the change, run the checks, commit and push to `main`. Do not open feature branches or pull requests going forward.
@@ -21,7 +25,7 @@ Adapted from Playgraze's `AGENTS.md` process to this site's build and player che
 ## Netlify deployment
 
 - This project uses Netlify's native GitHub integration, like Playgraze. Pushes to `main` trigger production builds; a pull request (now rare) receives a Deploy Preview. GitHub Actions is not needed to deploy.
-- Netlify project: `checkthecaller`, team `adampowell-is`, site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`. Netlify URL: `https://checkthecaller.netlify.app`; configured custom domain: `https://checkthecaller.co.uk`. PR previews: `https://deploy-preview-<PR number>--checkthecaller.netlify.app`.
+- Netlify project: `checkthecaller`, team `adampowell-is`, site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`. Netlify URL: `https://checkthecaller.netlify.app`; primary custom domain: `https://staysaferonline.co.uk` (moved from `checkthecaller.co.uk` on 19 December 2026). `checkthecaller.co.uk` and its `www` remain Netlify domain aliases so the certificate covers them, and `_redirects` sends them to the new domain with a 301; keep both until old printed links no longer matter. PR previews: `https://deploy-preview-<PR number>--checkthecaller.netlify.app`.
 - Build settings live in Netlify: production branch `main`, build command `make build`, publish directory `dist`, no base directory.
 - Keep that single source of build configuration; do not add a redundant `netlify.toml` or GitHub Actions deployment workflow.
 - Never publish the repository root. `scripts/site.py` copies only approved public files into `dist`.
@@ -48,7 +52,8 @@ Setup status checked on 7 September 2026 (recheck before treating it as current)
 - Manual fallback if a push does not build within a minute: `netlify api createSiteBuild --data '{"site_id":"bbc760d7-a824-4ee4-9035-3de1f74e4ac3"}'`. This builds on Netlify from the repository's `main`; nothing is uploaded from the local machine. Prefer it over `netlify deploy --build --prod`, which publishes the local working tree and uploads the ~170 MB `dist`.
 - Do not diagnose a missing build as an untrusted-contributor problem without evidence: the sole team member is an Owner linked to GitHub `glassmagic`, and held builds would show `deploy_pending_review_reason` on `listSiteBuilds`. The failure mode seen here created no build record at all.
 - Automatic PR Deploy Previews are confirmed working since the re-link: a pull request received a `deploy-preview` deploy within 30 seconds of its push, with no manual trigger.
-- `https://checkthecaller.co.uk` passes HTTPS validation and returns HTTP 200. Do not disable certificate verification.
+- DNS for both domains is at Fasthosts (livedns nameservers), not Netlify DNS: an apex ALIAS record to `apex-loadbalancer.netlify.com` and a `www` CNAME to `checkthecaller.netlify.app.`. Do not move the nameservers or replace the ALIAS with fixed A records unasked.
+- `https://staysaferonline.co.uk` passes HTTPS validation and returns HTTP 200; the old domain answers with a 301 to it. Do not disable certificate verification.
 - No deployment setup work is outstanding. Do not re-verify or re-link unless a push fails to build.
 - History was rewritten on 27 September 2026 to remove personal details and a superseded access code from every commit. Commit IDs from before that date no longer exist, so do not trust one quoted in an older note, issue or pull request. Netlify deploys predating the rewrite were deleted for the same reason, so there is nothing to roll back to.
 
