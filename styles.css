@@ -157,6 +157,7 @@ h1 span { color: var(--yellow); }
 .stack-centre { justify-items: center; }
 .card { padding: 1.1rem 1.2rem; border-radius: 14px; background: var(--grey); }
 .card p { color: #3c4c4e; }
+.card p a { overflow-wrap: anywhere; }
 .card > strong, .card .row strong { display: block; font-size: 1.08rem; }
 .slide .card strong, .slide .detail-list strong { font-size: 1.12em; line-height: 1.2; }
 .slide .card p strong { font-size: inherit; }
