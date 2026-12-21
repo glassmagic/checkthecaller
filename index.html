@@ -124,7 +124,10 @@
     <div class="quiz-panel">
       <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress"></h1>
       <div id="quiz-round">
-        <p class="quiz-instructions">Play A, B and C. Tick any you think were made with AI.</p>
+        <div class="quiz-instructions">
+          <button id="quiz-play-all" type="button" aria-controls="quiz-clips">Play all</button>
+          <p>Tick any you think were made with AI.</p>
+        </div>
         <div class="quiz-clips" id="quiz-clips"></div>
         <template id="quiz-clip">
           <div class="quiz-clip">

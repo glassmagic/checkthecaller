@@ -12,6 +12,8 @@ function setup() {
     parts = new Map();
     addEventListener(name, handler) { this.handlers[name] = handler; }
     setAttribute(name, value) { this[name] = value; }
+    removeAttribute(name) { delete this[name]; }
+    remove() { this.removed = true; }
     focus(options) { assert.equal(options.preventScroll, true); }
     replaceChildren(...items) { this.children = items; }
     append(...items) { this.children.push(...items); }
@@ -21,12 +23,14 @@ function setup() {
     }
     querySelectorAll(selector) { return this.children.map(child => child.querySelector(selector)); }
     pause() { this.paused = true; }
-    async play() { this.paused = false; this.handlers.play(); }
+    async play() { this.paused = false; this.handlers.play?.(); }
   }
   const page = new Element();
   const $ = id => page.querySelector(id);
   $('quiz-clip').content = { firstElementChild: { cloneNode: () => new Element() } };
-  vm.runInNewContext(script, { document: { getElementById: $, createElement: () => new Element() } });
+  const window = new Element();
+  window.location = { hash: '#quiz' };
+  vm.runInNewContext(script, { window, document: { getElementById: $, createElement: () => new Element() } });
   const click = id => $('quiz-' + id).handlers.click();
   const cards = selector => $('quiz-clips').querySelectorAll(selector);
   function tick(index) {
@@ -34,8 +38,56 @@ function setup() {
     input.checked = !input.checked;
     input.handlers.change();
   }
-  return { $, click, cards, tick };
+  return { $, click, cards, tick, window };
 }
+
+test('Play all plays A, B, C once per round and leaves answers and navigation to the viewer', () => {
+  const { $, cards, click, tick } = setup();
+  for (const subject of ['man', 'woman', 'animals']) {
+    cards('.quiz-start')[2].handlers.click();
+    click('play-all');
+    assert.equal(cards('video')[2].paused, true);
+    const player = cards('.quiz-picture')[0].children[0];
+    tick(1);
+    for (const [index, letter] of [...'abc'].entries()) {
+      assert.equal($('quiz-play-all').textContent, 'Stop');
+      assert.equal(player.src, `assets/quiz/${subject}-${letter}.mp4`);
+      assert.equal(cards('.quiz-picture')[index].children[0], player);
+      assert.equal(cards('.quiz-switch')[index]['aria-pressed'], 'true');
+      player.handlers.ended();
+    }
+    assert.equal(player.removed, true);
+    assert.equal($('quiz-play-all').textContent, 'Play all');
+    assert.equal(cards('input')[1].checked, true);
+    assert.equal($('quiz-result').hidden, true);
+    click('next');
+  }
+  assert.equal($('quiz-title').textContent, 'You spotted 3 out of 9');
+});
+
+test('stopping, changing clips, leaving or failing cancels even a queued end event', () => {
+  for (const action of ['stop', 'individual', 'next', 'menu', 'error']) {
+    const { $, cards, click, window } = setup();
+    click('play-all');
+    const player = cards('.quiz-picture')[0].children[0];
+    if (action === 'stop') click('play-all');
+    if (action === 'individual') cards('.quiz-switch')[2].handlers.click();
+    if (action === 'next') click('next');
+    if (action === 'menu') {
+      window.location.hash = '#menu';
+      window.handlers.hashchange();
+    }
+    if (action === 'error') {
+      player.handlers.error();
+      assert.equal(cards('.quiz-error')[0].hidden, false);
+    }
+    player.handlers.ended();
+    assert.equal(player.paused, true);
+    assert.equal(player.removed, true);
+    assert.equal(player.src, 'assets/quiz/man-a.mp4');
+    assert.equal($('quiz-play-all').textContent, 'Play all');
+  }
+});
 
 test('each round has three distinct clips, shows no early feedback and pauses the previous clip', () => {
   const { $, cards, click } = setup();
