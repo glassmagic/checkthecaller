@@ -170,7 +170,7 @@
   });
   for (const id of ['open-film', 'deck-open-film', 'slide-film-link']) $(id).addEventListener('click', () => go('#film'));
   for (const id of ['open-qr', 'deck-open-qr', 'qr-slide-film-link']) $(id).addEventListener('click', () => go('#qr'));
-  $('open-quiz').addEventListener('click', () => go('#quiz'));
+  for (const id of ['open-quiz', 'quiz-slide-link']) $(id).addEventListener('click', () => go('#quiz'));
   // Keep these links in step with the QR code and AI-powered scams pages.
   $('qr-open-presentation').addEventListener('click', () => go('#slide-11'));
   $('quiz-open-presentation').addEventListener('click', () => go('#slide-12'));
