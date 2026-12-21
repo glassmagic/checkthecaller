@@ -188,6 +188,7 @@ h1 span { color: var(--yellow); }
 .card-inner { margin-top: .9rem; padding: .8rem .9rem; border-radius: 10px; background: white; font-weight: 700; }
 .card .card-inner-green { color: #1f6f40; }
 .card .card-inner-orange { color: #b3391f; }
+.slide-welcome h2 { text-align: center; }
 .slide-welcome .stack { gap: .7rem; }
 .slide-welcome .stack .card { padding: 1.5cqw 1.8cqw; align-items: center; }
 .slide-welcome .stack .card strong { font-size: inherit; }
