@@ -16,8 +16,9 @@ before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
 const IDS = ['access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'hub', 'hub-title', 'hub-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-menu', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-menu', 'film-open-presentation', 'film-skip-link', 'start',
+  'open-quiz', 'quiz-menu', 'quiz-experience', 'quiz-title',
   'open-qr', 'qr-experience', 'qr-menu', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link'];
-const HIDDEN = ['hub', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'access-error', 'hub-error'];
+const HIDDEN = ['hub', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'hub-error'];
 // Unlocking awaits WebCrypto PBKDF2, which runs off the event loop, so allow real
 // time as well as a run of event-loop turns before the assertions look at the DOM.
 const settle = async (ms = 400) => {
@@ -42,7 +43,7 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
   }
   const privates = ['name', 'name', 'greeting', 'role', 'bio', 'note'].map(field => ({ field, textContent: '', getAttribute(name) { assert.equal(name, 'data-private'); return this.field; } }));
   const $ = id => elements.get(id);
-  const videos = ['experience', 'qr-experience'].map(section => ({
+  const videos = ['experience', 'qr-experience', 'quiz-experience'].map(section => ({
     section, paused: false,
     pause() { this.paused = true; },
     closest(selector) { assert.equal(selector, '[hidden]'); return $(this.section).hidden ? $(this.section) : null; },
@@ -87,7 +88,7 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
     assert.equal(prevented, true);
   }
   const click = id => { assert.equal($(id).disabled, false, `${id} is disabled`); $(id).handlers.click(); };
-  const visible = () => IDS.filter(id => ['access-page', 'hub', 'presentation', 'experience', 'qr-experience'].includes(id) && !$(id).hidden);
+  const visible = () => IDS.filter(id => ['access-page', 'hub', 'presentation', 'experience', 'qr-experience', 'quiz-experience'].includes(id) && !$(id).hidden);
   return { $, scripts, privates, videos, enter, click, visible, location, fetches: () => fetches, focused: () => focused, saved: () => saved };
 }
 
@@ -104,6 +105,7 @@ test('offline entry decrypts the embedded payload and starts each section only o
   const started = [];
   const offline = { payload, sections: {
     film: () => started.push('film'), qr: () => started.push('qr'), presentation: () => started.push('presentation'),
+    quiz: () => started.push('quiz'),
   } };
   const page = setup({ offline, fetchOk: false, blockedStorage: true });
   await page.enter('wrong');
@@ -125,8 +127,31 @@ test('offline entry decrypts the embedded payload and starts each section only o
   page.click('open-qr');
   assert.deepEqual(page.visible(), ['qr-experience']);
   assert.deepEqual(started, ['presentation', 'film', 'qr']);
+  page.click('qr-menu');
+  page.click('open-quiz');
+  assert.deepEqual(page.visible(), ['quiz-experience']);
+  assert.deepEqual(started, ['presentation', 'film', 'qr', 'quiz']);
   assert.equal(page.fetches(), 0);
   assert.equal(page.scripts.length, 0);
+});
+
+test('the quiz loads on demand, pauses on exit and reuses its script', async () => {
+  const { $, enter, click, scripts, visible, location, focused, videos } = setup();
+  await enter(CODE);
+  assert.equal(scripts.length, 0);
+  click('open-quiz');
+  assert.equal(location.hash, '#quiz');
+  assert.equal($('open-quiz').disabled, true);
+  assert.equal(scripts[0].src, 'quiz.js');
+  scripts[0].onload();
+  assert.deepEqual(visible(), ['quiz-experience']);
+  assert.equal(focused(), 'quiz-title');
+  videos[2].paused = false;
+  click('quiz-menu');
+  assert.deepEqual(visible(), ['hub']);
+  assert.equal(videos[2].paused, true);
+  click('open-quiz');
+  assert.equal(scripts.length, 1);
 });
 
 test('empty and incorrect codes give a readable error and keep everything else hidden', async () => {

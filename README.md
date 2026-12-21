@@ -1,6 +1,6 @@
 # Check the Caller
 
-A single-page, accessible site with three parts behind a shared code: an HTML presentation, *Staying Safer in an ever Changing Digital World*, and two interactive films, *Check the Caller* (phone scams) and a QR code scam film. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
+A single-page, accessible site with four parts behind a shared code. The menu offers the presentation *Staying Safer in an ever Changing Digital World*, the *Check the Caller* phone scam film, the QR code scam film and the *Can you spot AI?* video quiz. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
 
 ## Commands
 
@@ -23,11 +23,11 @@ Press Ctrl+C to stop the local server. It listens on localhost only and supports
 
 ## Offline copy
 
-Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local/index.html` plus seven video files beside it: the two phone-film endings and their portrait versions, and the three QR code film videos. Copy the whole `local/` folder to your computer or USB drive, then double-click `index.html` to open it in a current desktop browser. No web server, installation or internet connection is needed to view the copy. Use the usual access code.
+Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local/index.html` plus sixteen video files beside it. These include the two phone-film endings and their portrait versions, three QR code film videos and nine quiz clips. Copy the whole `local/` folder to your computer or USB drive, then double-click `index.html` to open it in a current desktop browser. No web server, installation or internet connection is needed to view the copy. Use the usual access code.
 
-The HTML includes the styles, scripts, images, Carlito fonts and their licence, and the sealed payload that the access code unlocks. That payload carries no personal details, and neither the code nor the plain-text source in `private/` is ever packaged. Opening the presentation does not start either film; the 15 pages, both films' choices and endings, the phone film's commentary and portrait switching work as on the website. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
+The HTML includes the styles, scripts, images, Carlito fonts and their licence, and the sealed payload that the access code unlocks. That payload carries no personal details, and neither the code nor the plain-text source in `private/` is ever packaged. All 16 presentation pages, both films, the phone commentary and the quiz work offline. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
 
-Keep all eight files together with their generated names. Re-running `make local` replaces the generated folder, so edit the source files rather than this copy. The folder is ignored by Git and excluded from the Netlify build. After changing the code or site, rebuild and redistribute the offline copy; existing copies do not update automatically.
+Keep all seventeen files together with their generated names. Re-running `make local` replaces the generated folder, so edit the source files rather than this copy. The folder is ignored by Git and excluded from the Netlify build. After changing the code or site, rebuild and redistribute the offline copy; existing copies do not update automatically.
 
 ## Python dependency management
 
@@ -45,7 +45,7 @@ The presentation names nobody. Page 1 is bylined with the date alone and page 2 
 
 To set or change the code, or the details: keep the plain text in `private/speaker.json` (ignored by Git; copy `private/speaker.example.json` to start), then run `make private`, type the code when asked (or pass `ACCESS_CODE=...`), rebuild and deploy. Anyone with the old code must be given the new one. Because the whole repository is public, never commit the plain-text file or the code, and remember that codes used before this scheme remain visible in Git history, so choose a fresh one.
 
-After the code, a menu offers the presentation or the film. Each part's script downloads only when it is first chosen: opening the presentation never starts a video download, and the player script and video downloads start only after the film is chosen. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The landing page uses a visible text field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
+Each section loads its script on first use. Opening the menu or the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The landing page uses a visible text field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
 
 This is a lightweight entry screen, **not authentication**. The static HTML and videos remain publicly accessible, and a short code can be guessed offline against the sealed file, so it deters casual scraping rather than a determined attacker. The site remains a static Netlify Drop package without a backend.
 
@@ -55,9 +55,23 @@ The presentation is a native HTML version of `Staying-Safer-in-a-Digital-World-u
 
 Each page is sized from a 16:9 container that grows with its content, so nothing is clipped or scaled down, and the type scales with it. The presentation is set in Carlito, the metric-compatible match for the deck's Calibri, self-hosted in `assets/fonts/` with its SIL Open Font Licence. That typography is scoped to the presentation; the menu and film keep the system sans-serif. On phones the cards and diagrams reflow at 20px body text instead of shrinking a whole page.
 
-The address hash records where the visitor is, so the browser's Back button works and links can point to a page: `#slide-4` opens page 4, `#film` opens the phone film, `#qr` opens the QR code film, and `#menu` (or no hash) opens the menu, always after the access code. Page 8 links to the phone film, page 11 to the QR film, and the closing page to both; each film links back to the presentation.
+The address hash records where the visitor is, so the browser's Back button works and links can point to a page: `#slide-4` opens page 4, `#film` opens the phone film, `#qr` opens the QR code film, `#quiz` opens the video quiz, and `#menu` (or no hash) opens the menu, always after the access code. Page 8 links to the phone film, page 11 to the QR film, and the closing page to both; each film links back to the presentation.
 
 The film's wording follows the presentation: the choice is *say yes* versus *say no, hang up and check*; the warning signs name the three responses (silence with silence, question with question, yes with no); and the closing advice is *Stop, check, report, ask*. The site's colours (teal, orange, yellow, purple, green and the pale card tints) are sampled from the slides, and every screen shares the title slide's teal canvas with its soft shapes. The slide diagrams (the device ring with spokes, the public/private iceberg, the routes bracketing into the scammer, the photo leader lines, the branching call and the arrows between the four steps) are drawn with CSS and one inline SVG; on narrow screens the cards stack and the connecting lines are dropped.
+
+## Can you spot AI?
+
+The quiz opens at `#quiz`. Each round shows three eight-second clips. Viewers can tick any number of clips, including none, and revisit earlier rounds before seeing the result. Each tick earns one point because all nine clips were made with AI. The quiz reveals this only after the last round and shows the total out of nine and the score for each round.
+
+The original clips stay in the ignored `assets/AIVideos/` folder. The selected clips and their matching posters live in `assets/quiz/`. The table lists the local picker codes in viewing order.
+
+| Round | A | B | C |
+| --- | --- | --- | --- |
+| Man | M3 | M4 | M1 |
+| Woman | W5 | W2 | W1 |
+| Animals | A1 | A3 | A6 |
+
+To replace a clip, keep the slot name (for example, `man-a.mp4` and `man-a.jpg`). Use H.264 at the original frame size and rate with CRF 20, AAC audio copied from the original and `+faststart`. The offline build embeds the posters and places the MP4s beside the HTML.
 
 ## QR code film
 
@@ -79,7 +93,7 @@ ffmpeg -i IN.m4v -map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf 23 -profil
 
 ## Netlify Drop
 
-Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the three scripts (`access.js`, `presentation.js`, `app.js`), the sealed `speaker.enc.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, both original videos and their smaller portrait versions. The source `.pptx` and `private/speaker.json` are not published. There is no server to deploy and no build command needed on Netlify. The package is approximately 170 MB, including your supplied videos unchanged. The source videos remain in the project root.
+Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the five scripts (`access.js`, `presentation.js`, `app.js`, `qr.js`, `quiz.js`), the sealed `speaker.enc.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, the phone films and their portrait versions, three QR videos and nine quiz clips. The source `.pptx` and `private/speaker.json` are not published. There is no server to deploy and no build command needed on Netlify. The package is approximately 219 MiB.
 
 Only an explicit list of public files is copied. Source scripts, tests, local memory and other hidden files are excluded. A missing required asset fails the build before replacing an existing dist folder. Rebuilding replaces generated dist contents, so edit the source files rather than dist.
 

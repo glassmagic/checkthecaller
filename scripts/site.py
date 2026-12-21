@@ -20,8 +20,11 @@ import urllib.request
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent.parent
+QUIZ_FILES = tuple(f"assets/quiz/{subject}-{letter}.{extension}"
+                   for subject in ("man", "woman", "animals")
+                   for letter in "abc" for extension in ("mp4", "jpg"))
 PUBLIC_FILES = (
-    "index.html", "styles.css", "app.js", "qr.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
+    "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
     "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",
     "assets/fonts/Carlito-Regular.woff2", "assets/fonts/Carlito-Bold.woff2", "assets/fonts/OFL.txt",
@@ -29,6 +32,7 @@ PUBLIC_FILES = (
     "ScamProtection_Right.m4v", "ScamProtection_Wrong.m4v",
     "assets/QRScamAssets/QRFraudPart1.m4v", "assets/QRScamAssets/QR Fraud Answer 1.m4v",
     "assets/QRScamAssets/QR Fraud Answer 2.m4v",
+    *QUIZ_FILES,
 )
 VIDEO_FILES = tuple(name for name in PUBLIC_FILES if name.endswith(('.mp4', '.m4v')))
 
@@ -38,7 +42,7 @@ def local_html():
     document = (ROOT / 'index.html').read_text(encoding='utf-8')
     styles = (ROOT / 'styles.css').read_text(encoding='utf-8')
     scripts = {name: (ROOT / name).read_text(encoding='utf-8')
-               for name in ('access.js', 'app.js', 'qr.js', 'presentation.js')}
+               for name in ('access.js', 'app.js', 'qr.js', 'quiz.js', 'presentation.js')}
     mime_types = {'.svg': 'image/svg+xml', '.png': 'image/png',
                   '.jpg': 'image/jpeg', '.woff2': 'font/woff2'}
     for name in PUBLIC_FILES:
@@ -55,6 +59,7 @@ def local_html():
     bootstrap = ('window.checkTheCallerOffline = {payload: ' + json.dumps(sealed) +
                  ', sections: {film: function () {\n' + scripts['app.js'] +
                  '\n}, qr: function () {\n' + scripts['qr.js'] +
+                 '\n}, quiz: function () {\n' + scripts['quiz.js'] +
                  '\n}, presentation: function () {\n' + scripts['presentation.js'] + '\n}}};\n' +
                  scripts['access.js'])
     # Inline raw-text elements must not contain an HTML closing tag, even in a string.

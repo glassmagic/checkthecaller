@@ -58,7 +58,7 @@ class SiteTests(unittest.TestCase):
             return site.build_local()
 
     def local_sources(self):
-        for name in ('index.html', 'styles.css', 'access.js', 'app.js', 'qr.js', 'presentation.js'):
+        for name in ('index.html', 'styles.css', 'access.js', 'app.js', 'qr.js', 'quiz.js', 'presentation.js'):
             (self.root / name).write_bytes((self.original_root / name).read_bytes())
         (self.root / 'speaker.enc.json').write_text(json.dumps({'data': 'sealed-fixture'}))
 
@@ -83,6 +83,10 @@ class SiteTests(unittest.TestCase):
         self.assertIn("'QR Fraud Answer 1.m4v'", document)
         self.assertIn("'QR Fraud Answer 2.m4v'", document)
         self.assertNotIn('QRScamAssets', document)
+        self.assertIn('quiz: function', document)
+        for name in site.QUIZ_FILES:
+            if name.endswith('.mp4'):
+                self.assertIn(f"'{Path(name).name}'", document)
         self.assertNotIn('four video files', document)
         refs = []
         class Resources(HTMLParser):

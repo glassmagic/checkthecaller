@@ -105,11 +105,54 @@
           <span class="hub-text"><strong>View the interactive QR code scam film</strong><span>Watch a car park payment unfold, choose what the driver does, and see both endings.</span></span>
           <span class="hub-arrow" aria-hidden="true">→</span>
         </button>
+        <button class="hub-choice" id="open-quiz" type="button">
+          <span class="hub-thumb hub-thumb-quiz" aria-hidden="true"><span class="icon icon-lg icon-white"><svg><use href="#i-search"/></svg></span></span>
+          <span class="hub-text"><strong>Can you spot AI?</strong><span>Watch nine short videos in three rounds. Choose which ones you think were made with artificial intelligence (AI).</span></span>
+          <span class="hub-arrow" aria-hidden="true">→</span>
+        </button>
       </div>
       <p class="access-error" id="hub-error" role="alert" hidden></p>
       <p class="hub-note"><strong>Be Enlightened not Frightened.</strong> Crime has always existed. Only the methods and tools change. <strong>Forewarned is Forearmed.</strong></p>
     </div>
   </section>
+
+  <main id="quiz-experience" hidden aria-labelledby="quiz-title">
+    <div class="section-bar">
+      <button class="text-button back-button" id="quiz-menu" type="button"><span aria-hidden="true">←</span> Menu</button>
+      <strong id="quiz-progress"></strong>
+    </div>
+    <div class="quiz-panel">
+      <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress"></h1>
+      <div id="quiz-round">
+        <p class="quiz-instructions">Play A, B and C. Tick any you think were made with AI.</p>
+        <div class="quiz-clips" id="quiz-clips"></div>
+        <template id="quiz-clip">
+          <div class="quiz-clip">
+            <button class="quiz-switch" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+            <div class="quiz-picture">
+              <video controls playsinline preload="none"></video>
+              <button class="quiz-start" type="button"><span class="hub-play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>
+              <div class="quiz-error" hidden>
+                <p role="alert">This video could not play.</p>
+                <button type="button" class="text-button">Try again</button>
+              </div>
+            </div>
+            <label><input type="checkbox"><span></span></label>
+          </div>
+        </template>
+        <div class="quiz-actions">
+          <button class="text-button" type="button" id="quiz-back">Back</button>
+          <button class="primary-button" type="button" id="quiz-next"></button>
+        </div>
+      </div>
+      <div id="quiz-result" hidden>
+        <p class="quiz-reveal"><strong>All nine videos were made with AI.</strong> Even a video that looks and sounds real can be made up.</p>
+        <ul id="quiz-breakdown" aria-label="Your score for each round"></ul>
+        <p class="quiz-takeaway"><strong>What if it’s someone you know?</strong> If a video asks you to send money, pause. Call the person on a number you already trust to check it’s really them.</p>
+        <button class="primary-button" type="button" id="quiz-again">Play again</button>
+      </div>
+    </div>
+  </main>
 
   <section class="presentation" id="presentation" hidden aria-label="Presentation: Staying Safer in an ever Changing Digital World">
     <header class="section-bar deck-bar">
