@@ -61,7 +61,7 @@ The film's wording follows the presentation: the choice is *say yes* versus *say
 
 ## Can you spot AI?
 
-The quiz opens at `#quiz`. Each round shows three eight-second clips. **Play all** plays A, B and C once in order, then waits for the viewer to move on. Viewers can stop the sequence, replay individual clips, tick any number of clips, including none, and revisit earlier rounds before seeing the result. Each tick earns one point because all nine clips were made with AI. The quiz reveals this only after the last round and shows the total out of nine and the score for each round.
+The quiz opens at `#quiz` with a short guide. Each round shows three eight-second clips. **Play all** plays A, B and C once in order, then waits for the viewer to move on. Viewers can stop the sequence, replay individual clips, tick any number of clips, including none, and revisit earlier rounds before seeing the result. Each tick earns one point because all nine clips were made with AI. After the last round, the quiz reveals all nine clips together, followed by the scores and an example of a fake request for money. The lesson links to the AI-powered scams section on slide 12.
 
 The original clips stay in the ignored `assets/AIVideos/` folder. The selected clips and their matching posters live in `assets/quiz/`. The table lists the local picker codes in viewing order.
 

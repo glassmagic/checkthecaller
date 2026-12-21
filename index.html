@@ -119,20 +119,34 @@
   <main id="quiz-experience" hidden aria-labelledby="quiz-title">
     <div class="section-bar">
       <button class="text-button back-button" id="quiz-menu" type="button"><span aria-hidden="true">←</span> Menu</button>
-      <strong id="quiz-progress"></strong>
+      <div class="quiz-progress">
+        <strong id="quiz-progress">Video quiz</strong>
+        <span id="quiz-meter" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+      </div>
     </div>
     <div class="quiz-panel">
-      <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress"></h1>
-      <div id="quiz-round">
+      <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress">Can you spot AI?</h1>
+      <div id="quiz-intro">
+        <p>Which videos did artificial intelligence (AI) create?</p>
+        <ol class="quiz-steps">
+          <li><span class="num num-teal" aria-hidden="true">1</span><div><strong>Watch the clips.</strong> <b>Play all</b> shows A, B and C in order. Replay any clip you like.</div></li>
+          <li><span class="num num-purple" aria-hidden="true">2</span><div><strong>Pick the AI videos.</strong> Tick any you think are AI, or leave all the boxes blank.</div></li>
+          <li><span class="num num-yellow" aria-hidden="true">3</span><div><strong>See how you did.</strong> After three rounds, get your score out of nine.</div></li>
+        </ol>
+        <button type="button" class="primary-button" id="quiz-begin">Start round 1 <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="quiz-preview" aria-hidden="true"></div>
+      <div id="quiz-round" hidden>
         <div class="quiz-instructions">
           <button id="quiz-play-all" type="button" aria-controls="quiz-clips">Play all</button>
-          <p>Tick any you think were made with AI.</p>
+          <p id="quiz-guide" role="status"></p>
         </div>
         <div class="quiz-clips" id="quiz-clips"></div>
         <template id="quiz-clip">
           <div class="quiz-clip">
             <button class="quiz-switch" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
             <div class="quiz-picture">
+              <span class="quiz-letter" aria-hidden="true"></span>
               <video controls playsinline preload="none"></video>
               <button class="quiz-start" type="button"><span class="hub-play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>
               <div class="quiz-error" hidden>
@@ -144,15 +158,29 @@
           </div>
         </template>
         <div class="quiz-actions">
-          <button class="text-button" type="button" id="quiz-back">Back</button>
+          <button class="text-button" type="button" id="quiz-back"><span aria-hidden="true">←</span> Back</button>
+          <strong id="quiz-selection" role="status"></strong>
           <button class="primary-button" type="button" id="quiz-next"></button>
         </div>
       </div>
       <div id="quiz-result" hidden>
-        <p class="quiz-reveal"><strong>All nine videos were made with AI.</strong> Even a video that looks and sounds real can be made up.</p>
-        <ul id="quiz-breakdown" aria-label="Your score for each round"></ul>
-        <p class="quiz-takeaway"><strong>What if it’s someone you know?</strong> If a video asks you to send money, pause. Call the person on a number you already trust to check it’s really them.</p>
-        <button class="primary-button" type="button" id="quiz-again">Play again</button>
+        <div id="quiz-gallery" aria-hidden="true"></div>
+        <div class="quiz-score">
+          <strong id="quiz-score"></strong>
+          <ul id="quiz-breakdown" aria-label="Your score for each round"></ul>
+        </div>
+        <section class="quiz-lesson" aria-labelledby="quiz-lesson-title">
+          <span class="icon icon-lg icon-teal-solid" aria-hidden="true"><svg><use href="#i-phone"/></svg></span>
+          <div>
+            <h2 id="quiz-lesson-title">Even a familiar face can be faked</h2>
+            <p>Imagine a video message from a relative saying, “I’m in trouble. Can you send me money?” A scammer can use AI to copy their face and voice.</p>
+            <p><strong>Pause before you pay.</strong> Call your relative on a number you already know. Ask if they sent the message.</p>
+          </div>
+        </section>
+        <div class="quiz-finish">
+          <button class="primary-button" type="button" id="quiz-open-presentation">See AI scams on slide 12 <span aria-hidden="true">→</span></button>
+          <button class="text-button" type="button" id="quiz-again">Play again</button>
+        </div>
       </div>
     </div>
   </main>

@@ -171,8 +171,9 @@
   for (const id of ['open-film', 'deck-open-film', 'slide-film-link']) $(id).addEventListener('click', () => go('#film'));
   for (const id of ['open-qr', 'deck-open-qr', 'qr-slide-film-link']) $(id).addEventListener('click', () => go('#qr'));
   $('open-quiz').addEventListener('click', () => go('#quiz'));
-  // The presentation's QR code page; if pages are ever renumbered, update this with them.
+  // Keep these links in step with the QR code and AI-powered scams pages.
   $('qr-open-presentation').addEventListener('click', () => go('#slide-11'));
+  $('quiz-open-presentation').addEventListener('click', () => go('#slide-12'));
   for (const id of ['open-presentation', 'film-open-presentation']) $(id).addEventListener('click', () => go('#slide-1'));
   for (const id of ['deck-menu', 'film-menu', 'qr-menu', 'quiz-menu', 'deck-finish']) $(id).addEventListener('click', () => go('#menu'));
   window.addEventListener('hashchange', route);

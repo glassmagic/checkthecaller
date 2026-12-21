@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const script = fs.readFileSync(path.join(__dirname, '../quiz.js'), 'utf8');
 
-function setup() {
+function setup({ begin = true } = {}) {
   class Element {
     handlers = {};
     children = [];
@@ -38,6 +38,7 @@ function setup() {
     input.checked = !input.checked;
     input.handlers.change();
   }
+  if (begin) click('begin');
   return { $, click, cards, tick, window };
 }
 
@@ -62,7 +63,7 @@ test('Play all plays A, B, C once per round and leaves answers and navigation to
     assert.equal($('quiz-result').hidden, true);
     click('next');
   }
-  assert.equal($('quiz-title').textContent, 'You spotted 3 out of 9');
+  assert.equal($('quiz-score').textContent, 'You spotted 3 out of 9');
 });
 
 test('stopping, changing clips, leaving or failing cancels even a queued end event', () => {
@@ -103,7 +104,7 @@ test('each round has three distinct clips, shows no early feedback and pauses th
     click('next');
     assert.equal(videos[1].paused, true);
   }
-  assert.equal($('quiz-title').textContent, 'You spotted 0 out of 9');
+  assert.equal($('quiz-score').textContent, 'You spotted 0 out of 9');
   assert.equal($('quiz-result').hidden, false);
   assert.equal(cards('video').length, 0);
 });
@@ -124,7 +125,7 @@ test('answers survive navigation, edits count once and replay clears every round
   tick(1);
   tick(2);
   click('next');
-  assert.equal($('quiz-title').textContent, 'You spotted 5 out of 9');
+  assert.equal($('quiz-score').textContent, 'You spotted 5 out of 9');
   assert.deepEqual($('quiz-breakdown').children.map(item => item.children[1].textContent), ['1 of 3', '1 of 3', '3 of 3']);
   click('again');
   for (let i = 0; i < 3; i++) {
@@ -132,5 +133,44 @@ test('answers survive navigation, edits count once and replay clears every round
     [0, 1, 2].forEach(tick);
     click('next');
   }
-  assert.equal($('quiz-title').textContent, 'You spotted 9 out of 9');
+  assert.equal($('quiz-score').textContent, 'You spotted 9 out of 9');
+});
+
+test('a guide introduces the quiz without video players and Back preserves choices', () => {
+  const { $, cards, click, tick } = setup({ begin: false });
+  assert.equal($('quiz-intro').hidden, false);
+  assert.equal($('quiz-result').hidden, true);
+  assert.equal(cards('video').length, 0);
+  click('begin');
+  assert.equal($('quiz-progress').textContent, 'Round 1 of 3');
+  tick(2);
+  tick(0);
+  assert.equal($('quiz-selection').textContent, 'You chose A and C');
+  click('back');
+  assert.equal($('quiz-intro').hidden, false);
+  click('begin');
+  assert.deepEqual(cards('input').map(input => input.checked), [true, false, true]);
+  click('play-all');
+  const player = cards('.quiz-picture')[0].children[0];
+  assert.match($('quiz-guide').textContent, /Playing A/);
+  player.handlers.ended();
+  assert.match($('quiz-guide').textContent, /Playing B/);
+  player.handlers.ended();
+  player.handlers.ended();
+  assert.match($('quiz-guide').textContent, /Tick your choices/);
+});
+
+test('the reveal leads with the answer and shows every clip, even with no selections', () => {
+  const { $, click } = setup();
+  for (let i = 0; i < 3; i++) {
+    assert.doesNotMatch($('quiz-title').textContent, /All nine/);
+    click('next');
+  }
+  assert.equal($('quiz-title').textContent, 'All nine videos were made with AI.');
+  const images = $('quiz-gallery').children.map(tile => tile.children[0].src);
+  assert.equal(new Set(images).size, 9);
+  assert.equal($('quiz-score').textContent, 'You spotted 0 out of 9');
+  click('again');
+  assert.equal($('quiz-result').hidden, true);
+  assert.equal($('quiz-selection').textContent, 'No videos selected');
 });

@@ -16,7 +16,7 @@ before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
 const IDS = ['access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'hub', 'hub-title', 'hub-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-menu', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-menu', 'film-open-presentation', 'film-skip-link', 'start',
-  'open-quiz', 'quiz-menu', 'quiz-experience', 'quiz-title',
+  'open-quiz', 'quiz-menu', 'quiz-experience', 'quiz-title', 'quiz-open-presentation',
   'open-qr', 'qr-experience', 'qr-menu', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link'];
 const HIDDEN = ['hub', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'hub-error'];
 // Unlocking awaits WebCrypto PBKDF2, which runs off the event loop, so allow real
@@ -398,4 +398,15 @@ test('a QR script download failure names the QR film and can be retried', async 
   assert.equal(scripts.length, 2);
   scripts[1].onload();
   assert.deepEqual(visible(), ['qr-experience']);
+});
+
+test('the quiz lesson links to the AI-powered scams slide', async () => {
+  const { enter, click, location, visible, scripts } = setup({ hash: '#quiz' });
+  await enter(CODE);
+  scripts[0].onload();
+  click('quiz-open-presentation');
+  assert.equal(location.hash, '#slide-12');
+  assert.equal(scripts[1].src, 'presentation.js');
+  scripts[1].onload();
+  assert.deepEqual(visible(), ['presentation']);
 });
