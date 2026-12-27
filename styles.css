@@ -1762,6 +1762,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 /* A single, self-paced demonstration per screen. Static rules above are the
    complete lesson. No text depends on an animation finishing or on a timer. */
+.slide.measuring, .slide.measuring *, .slide.measuring *::before, .slide.measuring *::after,
 .slide.restarting, .slide.restarting *, .slide.restarting *::before, .slide.restarting *::after {
   animation: none !important;
 }

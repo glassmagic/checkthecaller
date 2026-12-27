@@ -29,8 +29,33 @@
     }
     return yes;
   }
-  const earth = [],
-    rad = PI / 180;
+  const rad = PI / 180;
+  // Keep the sampling density and geometry fixed. Only their projection changes.
+  const grid = Array.from({ length: 17 }, (_, line) =>
+    Array.from({ length: 121 }, (_, j) => {
+      const angle = j * 3 - 180;
+      return line < 9 ? globePoint(line * 20, angle) : globePoint(angle, (line - 13) * 20);
+    }),
+  );
+  const earth = [];
+  function sampleLand() {
+    const regions = continents.map((shape) => ({
+      shape,
+      west: Math.min(...shape.map((p) => p[0])),
+      east: Math.max(...shape.map((p) => p[0])),
+      south: Math.min(...shape.map((p) => p[1])),
+      north: Math.max(...shape.map((p) => p[1])),
+    }));
+    for (let v = -56; v <= 83; v += 1.7) {
+      const row = regions.filter((region) => region.south <= v && v <= region.north);
+      const step = 1.7 / cos(v * rad);
+      for (let u = -180; u < 180; u += step) {
+        if (row.some((region) => region.west <= u && u <= region.east && inside(u, v, region.shape))) {
+          earth.push(globePoint(u, v));
+        }
+      }
+    }
+  }
   function globePoint(a, b) {
     return [sin(a * rad) * cos(b * rad), sin(b * rad), cos(a * rad) * cos(b * rad)];
   }
@@ -60,7 +85,17 @@
   }
   function box(c, x, y, w, h, r, f, s, b) {
     c.beginPath();
-    c.roundRect(x, y, w, h, r);
+    if (c.roundRect) c.roundRect(x, y, w, h, r);
+    else {
+      // arcTo works on older phones without roundRect.
+      const [tl, tr, br, bl] = Array.isArray(r) ? r : Array(4).fill(min(r, w / 2, h / 2));
+      c.moveTo(x + tl, y);
+      c.arcTo(x + w, y, x + w, y + h, tr);
+      c.arcTo(x + w, y + h, x, y + h, br);
+      c.arcTo(x, y + h, x, y, bl);
+      c.arcTo(x, y, x + w, y, tl);
+      c.closePath();
+    }
     paint(c, f, s, b);
   }
   function at(c, x, y, a, k, draw) {
@@ -83,7 +118,9 @@
   function sparkle(c, x, y, s, col) {
     at(c, x, y, 0, s, () => path(c, 'M0 -1Q.06 -.05 1 0Q.06 .05 0 1Q-.06 .05 -1 0Q-.06 -.05 0 -1', col));
   }
-  function browserFrame(c, W, H) {
+  function browserFrame(c) {
+    const W = 406,
+      H = 320;
     const x = -W / 2,
       y = -H / 2,
       r = W * 0.073;
@@ -112,21 +149,29 @@
     box(c, x + 3, y + 3, W - 6, H - 6, r - 2, null, '#ffffff50', 1.35);
   }
 
-  function globe(c, R, t, x, y) {
-    if (!earth.length)
-      for (let v = -56; v <= 83; v += 1.7)
-        for (let u = -180; u < 180; u += 1.7 / cos(v * rad))
-          if (continents.some((shape) => inside(u, v, shape))) earth.push(globePoint(u, v));
-    const a = -0.075 - t * 0.046 + x * 0.27,
-      b = 0.4 + y * 0.16,
-      ca = cos(a),
-      sa = sin(a),
-      cb = cos(b),
-      sb = sin(b);
-    function project(p) {
-      const z = p[2] * ca - p[0] * sa;
-      return [(p[0] * ca + p[2] * sa) * R, (-p[1] * cb + z * sb) * R, z * cb + p[1] * sb];
+  // Rasterise just the unchanging artwork, including its shadows, at the
+  // canvas's actual pixel density. Keep tilt, parallax and steam independent.
+  const layers = new Map();
+  let density = 0;
+  function layer(ctx, render, x, y, w, h) {
+    if (reduced.matches) return render(ctx);
+    let image = layers.get(render);
+    if (!image) {
+      image = document.createElement('canvas');
+      image.width = Math.ceil(w * density);
+      image.height = Math.ceil(h * density);
+      const buffer = image.getContext('2d');
+      if (!buffer) return render(ctx);
+      buffer.scale(density, density);
+      buffer.translate(-x, -y);
+      render(buffer);
+      layers.set(render, image);
     }
+    ctx.drawImage(image, x, y, image.width / density, image.height / density);
+  }
+
+  function ocean(c) {
+    const R = 140;
     shadow(c, '#00112caa', 26, 8, 15);
     oval(c, 0, 0, R, R, '#0a3153');
     off(c);
@@ -142,13 +187,35 @@
       1.7,
     );
     off(c);
+  }
+
+  function globe(c, R, t, x, y) {
+    if (!earth.length) sampleLand();
+    const a = -0.075 - t * 0.046 + x * 0.27,
+      b = 0.4 + y * 0.16,
+      ca = cos(a),
+      sa = sin(a),
+      cb = cos(b),
+      sb = sin(b);
+    // Reuse the projection for thousands of grid and land points per frame.
+    const pointBuffer = [];
+    function project(p, out = []) {
+      const z = p[2] * ca - p[0] * sa;
+      out[0] = (p[0] * ca + p[2] * sa) * R;
+      out[1] = (-p[1] * cb + z * sb) * R;
+      out[2] = z * cb + p[1] * sb;
+      return out;
+    }
+    layer(c, ocean, -190, -185, 390, 390);
+    c.beginPath();
+    c.arc(0, 0, R, 0, TAU);
     c.save();
     c.clip();
-    for (let line = 0; line < 17; line++) {
+    for (const line of grid) {
       c.beginPath();
       let last = false;
-      for (let j = -180; j <= 180; j += 3) {
-        const [u, v, z] = project(line < 9 ? globePoint(line * 20, j) : globePoint(j, (line - 13) * 20));
+      for (const p of line) {
+        const [u, v, z] = project(p, pointBuffer);
         if (z > 0) {
           last ? c.lineTo(u, v) : c.moveTo(u, v);
         }
@@ -159,7 +226,7 @@
     c.fillStyle = linear(c, -R * 0.5, -R, R * 0.25, R, '#dbfff4', '#75edee', '#428dcb');
     c.beginPath();
     for (const p of earth) {
-      const [u, v, z] = project(p);
+      const [u, v, z] = project(p, pointBuffer);
       if (z < 0) continue;
       const r = R * 0.0072 * (0.4 + 0.72 * z);
       c.moveTo(u + r, v);
@@ -205,7 +272,7 @@
     // The glass, globe and foreground respond at different depths.
     const lift = sin(t * 0.64);
     at(c, -4 - 4 * x, -38 + 4 * lift - 3 * y, 0.075 + 0.019 * sin(t * 0.48) + 0.018 * x, 1, () => {
-      browserFrame(c, 406, 320);
+      layer(c, browserFrame, -245, -195, 500, 425);
     });
     at(c, -3 + 4 * x, -23 + 3 * lift + 4 * y, -0.11, 1, () => globe(c, 140, t, x, y));
     sparkle(c, -202, -115, 10 + 1.5 * sin(t), '#ffebae');
@@ -214,10 +281,14 @@
 
     oval(c, 0, 187, 225, 23, '#06153355');
     at(c, 86 + 6 * x, 146 + 5 * y, -0.062, 1, () => {
-      book(c, '#69e0bd', '#1c9b8c', '#0d5461');
-      at(c, -17, -40, -0.024, 0.96, () => book(c, '#ffbe76', '#ed814c', '#a83d2a', true));
+      layer(c, books, -145, -90, 310, 165);
     });
     at(c, -125 + 9 * x, 94 + 6 * y, 0.018, 1, () => drawCuppa(c, t));
+  }
+
+  function books(c) {
+    book(c, '#69e0bd', '#1c9b8c', '#0d5461');
+    at(c, -17, -40, -0.024, 0.96, () => book(c, '#ffbe76', '#ed814c', '#a83d2a', true));
   }
 
   // Draw the top cover, two page edges and a rounded spine in local coordinates.
@@ -261,6 +332,10 @@
         ),
       );
     }
+    layer(c, cup, -130, -45, 270, 190);
+  }
+
+  function cup(c) {
     shadow(c, '#0417326b', 12, 5, 9);
     oval(c, 0, 91, 104, 16, linear(c, -104, 0, 104, 0, '#65adb3', '#dcffec', '#438b96'));
     off(c);
@@ -295,9 +370,9 @@
   let lastFrame = 0,
     request;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let w = 0,
+    h = 0;
   function draw() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
     if (!w || !h) return;
     const ratio = min(2, window.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
@@ -308,6 +383,10 @@
     c.clearRect(0, 0, w, h);
     c.translate(w / 2, h / 2);
     const scale = min(w / 510, h / 480);
+    if (density !== scale * ratio) {
+      layers.clear();
+      density = scale * ratio;
+    }
     c.scale(scale, scale);
     windowWorld(c, seconds, x, y);
   }
@@ -322,7 +401,13 @@
   }
   function update() {
     cancelAnimationFrame(request);
-    if (host.hidden || document.hidden || !canvas.clientWidth) return;
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    if (host.hidden || document.hidden || !w || !h) {
+      layers.clear();
+      return;
+    }
+    if (reduced.matches) layers.clear();
     draw();
     if (!reduced.matches) request = requestAnimationFrame(frame);
   }
@@ -337,7 +422,8 @@
       targetX = targetY = 0;
     });
   }
-  reduced.addEventListener('change', update);
+  if (reduced.addEventListener) reduced.addEventListener('change', update);
+  else reduced.addListener(update);
   document.addEventListener('visibilitychange', update);
   const observer = new MutationObserver(() => {
     if (!host.hidden) return;
@@ -348,6 +434,13 @@
     update();
   });
   observer.observe(host, { attributes: true, attributeFilter: ['hidden'] });
-  new ResizeObserver(update).observe(canvas);
-  update();
+  if (window.ResizeObserver) new ResizeObserver(update).observe(canvas);
+  else {
+    window.addEventListener('resize', update);
+    const visibility = new MutationObserver(update);
+    for (const id of ['presentation', 'slide-1']) {
+      visibility.observe(document.getElementById(id), { attributes: true, attributeFilter: ['hidden'] });
+    }
+    update();
+  }
 })();

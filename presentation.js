@@ -28,7 +28,10 @@
   let backwards = false;
 
   function showRange(start, end) {
-    items.forEach((item, index) => { item.hidden = index < start || index >= end; });
+    items.forEach((item, index) => {
+      const hidden = index < start || index >= end;
+      if (item.hidden !== hidden) item.hidden = hidden;
+    });
   }
 
   // Restart the CSS sequence on this screen only. Leave its links, focus,
@@ -51,17 +54,15 @@
 
   // A full first screen can leave a lone example or link on the next one.
   // Move whole items forward only if both screens fit and are better balanced.
-  function balanceParts(page, room) {
+  function balanceParts(height, room) {
     for (let i = parts.length - 1; i > 0; i--) {
       const start = parts[i - 1];
       const end = parts[i + 1] ?? items.length;
       let best = Infinity;
       for (let split = parts[i]; split > start; split--) {
-        showRange(split, end);
-        const right = page.offsetHeight;
+        const right = height(split, end);
         if (right > room) break;
-        showRange(start, split);
-        const left = page.offsetHeight;
+        const left = height(start, split);
         if (left > room) continue;
         // Prefer a break between groups, e.g. the two phone security panels.
         const sameGroup = items[split - 1].parentElement === items[split].parentElement;
@@ -85,26 +86,34 @@
     const anchor = parts[part];
     parts = [0];
     page.classList.remove('continued');
-    items.forEach(item => { item.hidden = false; });
+    showRange(0, items.length);
     if (page.offsetHeight > room && items.length > 1) {
       page.classList.add('continued');
       page.classList.add('measuring');
-      items.forEach(item => { item.hidden = true; });
-      // Measure the real layout after line wrapping. At extreme zoom a single
-      // oversize item may grow naturally instead of being cropped.
+      // Balancing often needs the same line-wrapped groups as the first pass.
+      // Share measurements only during this layout so zoom and font changes
+      // always get fresh sizes.
+      const heights = new Map();
+      function height(start, end) {
+        const key = start * (items.length + 1) + end;
+        if (!heights.has(key)) {
+          showRange(start, end);
+          heights.set(key, page.offsetHeight);
+        }
+        return heights.get(key);
+      }
       let first = 0;
-      items.forEach((item, index) => {
-        item.hidden = false;
-        if (index > first && page.offsetHeight > room) {
-          for (let i = first; i < index; i++) items[i].hidden = true;
+      for (let index = 1; index < items.length; index++) {
+        if (height(first, index + 1) > room) {
           first = index;
           parts.push(first);
         }
-      });
-      balanceParts(page, room);
+      }
+      balanceParts(height, room);
       page.classList.remove('measuring');
     }
-    part = parts.findLastIndex(start => start <= anchor);
+    part = parts.length - 1;
+    while (part > 0 && parts[part] > anchor) part--;
     displayPart();
   }
 
@@ -169,8 +178,12 @@
   });
   show(fromHash() ?? 0);
   // The initial script can run while access.js still has the deck hidden.
-  const observer = new ResizeObserver(layout);
-  for (const element of [stage, $('site-header'), $('deck-controls')]) observer.observe(element);
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(layout);
+    for (const element of [stage, $('site-header'), $('deck-controls')]) observer.observe(element);
+  } else {
+    new MutationObserver(layout).observe($('presentation'), { attributes: true, attributeFilter: ['hidden'] });
+  }
   window.addEventListener('resize', layout);
-  document.fonts.addEventListener('loadingdone', layout);
+  document.fonts?.addEventListener?.('loadingdone', layout);
 })();

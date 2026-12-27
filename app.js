@@ -238,8 +238,12 @@
     if (phase === 'commentary-pause') holdCommentary();
     syncControls();
   }
-  portraitQuery?.addEventListener('change', changePresentation);
-  compactQuery?.addEventListener('change', () => {
+  function watchQuery(query, listener) {
+    if (query?.addEventListener) query.addEventListener('change', listener);
+    else query?.addListener(listener);
+  }
+  watchQuery(portraitQuery, changePresentation);
+  watchQuery(compactQuery, () => {
     if (activeCue) {
       $('commentary-description').textContent = isCompact() ? activeCue.mobileText : activeCue.text;
       $('commentary-label').textContent = isCompact() ? `Warning ${nextCue} of ${COMMENTARY_CUES.length} · Film paused` : `WARNING SIGN ${nextCue} OF ${COMMENTARY_CUES.length} · FILM PAUSED`;

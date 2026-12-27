@@ -38,8 +38,11 @@
 
   function showSelection() {
     const letters = [...'ABC'].filter((_, i) => answers[current].has(i));
+    const list = letters.length > 1
+      ? letters.slice(0, -1).join(', ') + ' and ' + letters[letters.length - 1]
+      : letters[0];
     $('quiz-selection').textContent = letters.length
-      ? 'You chose ' + new Intl.ListFormat('en-GB').format(letters)
+      ? 'You chose ' + list
       : 'No videos selected';
   }
 
