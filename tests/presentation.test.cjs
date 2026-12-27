@@ -14,12 +14,14 @@ function setup({ hash = '' } = {}) {
   let focused;
   const pages = PAGE_IDS.map(id => ({
     id, hidden: id !== 'slide-1',
-    heading: { focus(options) { assert.equal(options.preventScroll, true); focused = id; } },
+    heading: { textContent: id, focus(options) { assert.equal(options.preventScroll, true); focused = id; } },
     querySelector(selector) { assert.equal(selector, 'h2'); return this.heading; },
   }));
   const stage = { scrollTop: 40, querySelectorAll(selector) { assert.equal(selector, '.slide'); return pages; } };
   const elements = {
     'deck-stage': stage,
+    'deck-jump': { options: [], handlers: {}, append(option) { this.options.push(option); }, addEventListener(event, fn) { this.handlers[event] = fn; } },
+    'deck-progress': { value: 1 },
     'deck-back': { disabled: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-next': { hidden: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-count': { textContent: '' },
@@ -38,6 +40,7 @@ function setup({ hash = '' } = {}) {
   vm.runInNewContext(script, {
     window: { location, addEventListener(event, fn) { (listeners[event] ??= []).push(fn); } },
     document: {
+      createElement(tag) { assert.equal(tag, 'option'); return {}; },
       getElementById(id) { assert.ok(id in elements, `Missing element: ${id}`); return elements[id]; },
       addEventListener(event, fn) { (listeners[event] ??= []).push(fn); },
     },
@@ -137,4 +140,18 @@ test('page numbers in the address are clamped and other addresses leave the page
   assert.deepEqual(shown(), ['slide-5']);
   location.hash = '#slide-7';
   assert.deepEqual(shown(), ['slide-7']);
+});
+
+test('the slide list and progress follow jumps and keyboard navigation', () => {
+  const { $, shown, key } = setup();
+  const jump = $('deck-jump');
+  assert.equal(jump.options.length, 16);
+  assert.equal(jump.options[11].textContent, '12. slide-12');
+  jump.selectedIndex = 11;
+  jump.handlers.change();
+  assert.deepEqual(shown(), ['slide-12']);
+  assert.equal($('deck-progress').value, 12);
+  key('ArrowRight');
+  assert.equal(jump.selectedIndex, 12);
+  assert.equal($('deck-progress').value, 13);
 });

@@ -24,7 +24,7 @@ QUIZ_FILES = tuple(f"assets/quiz/{subject}-{letter}.{extension}"
                    for subject in ("man", "woman", "animals")
                    for letter in "abc" for extension in ("mp4", "jpg"))
 PUBLIC_FILES = (
-    "world.js", "assets/opening-links.mp4",
+    "world.js",
     "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
     "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",

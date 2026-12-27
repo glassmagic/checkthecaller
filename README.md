@@ -1,6 +1,6 @@
 # Check the Caller
 
-A single-page, accessible site with four parts behind a shared code. The menu offers the presentation *Staying Safer in an ever Changing Digital World*, the *Check the Caller* phone scam film, the QR code scam film and the *Can you spot AI?* video quiz. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
+A single-page, accessible site with four parts behind a shared code. The navigation bar links the presentation *Staying Safer in an ever Changing Digital World*, the *Check the Caller* phone scam film, the QR code scam film and the *Can you spot AI?* video quiz. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
 
 ## Commands
 
@@ -23,7 +23,7 @@ Press Ctrl+C to stop the local server. It listens on localhost only and supports
 
 ## Offline copy
 
-Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local/index.html` plus seventeen video files beside it. These include the two phone-film endings and their portrait versions, three QR code film videos, nine quiz clips and the opening-links tutorial. Copy the whole `local/` folder to your computer or USB drive, then double-click `index.html` to open it in a current desktop browser. No web server, installation or internet connection is needed to view the copy. Use the usual access code.
+Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local/index.html` plus sixteen video files beside it. These include the two phone-film endings and their portrait versions, three QR code film videos and nine quiz clips. Copy the whole `local/` folder to your computer or USB drive, then double-click `index.html` to open it in a current desktop browser. No web server, installation or internet connection is needed to view the copy. Use the usual access code.
 
 The HTML includes the styles, scripts, images, Carlito fonts and their licence, and the sealed payload that the access code unlocks. That payload carries no personal details, and neither the code nor the plain-text source in `private/` is ever packaged. All 16 presentation pages, both films, the phone commentary and the quiz work offline. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
 
@@ -37,7 +37,7 @@ Netlify's [Python dependency installation](https://docs.netlify.com/build/config
 
 ## Access-code entry page
 
-Visitors select the presentation on the public World Window page and enter the shared access code. Matching ignores case and spaces at either end. Successful entry is remembered for this browser tab's session; a new session asks again. If storage is unavailable, entry still works, but refreshing asks again.
+Visitors enter the shared access code directly on the World Window page. Matching ignores case and spaces at either end. Successful entry is remembered for this browser tab's session; a new session asks again. If storage is unavailable, entry still works, but refreshing asks again.
 
 The code is stored nowhere in this repository or the published site. Entering it decrypts `speaker.enc.json`, sealed with AES-GCM under a key derived from the code with PBKDF2-SHA256 (300,000 iterations); a wrong code simply fails to decrypt. That decryption is the check that admits a visitor, so the file stays published even though no page displays its contents.
 
@@ -45,17 +45,19 @@ The presentation names nobody. Page 1 is bylined with the date alone and page 2 
 
 To set or change the code, or the details: keep the plain text in `private/speaker.json` (ignored by Git; copy `private/speaker.example.json` to start), then run `make private`, type the code when asked (or pass `ACCESS_CODE=...`), rebuild and deploy. Anyone with the old code must be given the new one. Because the whole repository is public, never commit the plain-text file or the code, and remember that codes used before this scheme remain visible in Git history, so choose a fresh one.
 
-Each section loads its script on first use. Opening the menu or the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a visible text field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
+Each section loads its script on first use. Opening the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a visible text field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
 
 This is a lightweight entry screen, **not authentication**. The static HTML and videos remain publicly accessible, and a short code can be guessed offline against the sealed file, so it deters casual scraping rather than a determined attacker. The site remains a static Netlify Drop package without a backend.
 
-## Presentation and menu
+## Presentation and navigation
 
-The presentation is a native HTML version of `Staying-Safer-in-a-Digital-World-updated.pptx` (16 pages, with approved wording and readability refinements), in `index.html` under `#presentation`, with `presentation.js` for navigation. Page 12 covers AI impersonation, QR-code phishing and other scams, page 13 carries the presenter's online banking tips, pages 14 and 15 the email-alias advice, and page 16 closes with the three habits and advice links. One page shows at a time with large Back/Next buttons; the arrow, Page Up/Down, Home and End keys also work. Icons are inline SVG symbols, not images or emoji: on page 12 each panel carries a subject icon and every example sits beside its own icon rather than a number, so the lists do not read as ordered steps.
+The presentation is a native HTML version of `Staying-Safer-in-a-Digital-World-updated.pptx` (16 pages, with approved wording and readability refinements), in `index.html` under `#presentation`, with `presentation.js` for navigation. Page 12 covers AI impersonation, QR-code phishing and other scams, page 13 carries the presenter's online banking tips, pages 14 and 15 the email and phone number advice, and page 16 closes with the three habits and advice links. One page shows at a time with large Back/Next buttons; the arrow, Page Up/Down, Home and End keys also work. Icons are inline SVG symbols, not images or emoji: on page 12 each panel carries a subject icon and every example sits beside its own icon rather than a number, so the lists do not read as ordered steps.
 
-Each page is sized from a 16:9 container that grows with its content, so nothing is clipped or scaled down, and the type scales with it. The presentation is set in Carlito, the metric-compatible match for the deck's Calibri, self-hosted in `assets/fonts/` with its SIL Open Font Licence. That typography is scoped to the presentation; the menu and film keep the system sans-serif. On phones the cards and diagrams reflow at 20px body text instead of shrinking a whole page.
+Each page is sized from a 16:9 container that grows with its content, so nothing is clipped or scaled down, and the type scales with it. The presentation is set in Carlito, the metric-compatible match for the deck's Calibri, self-hosted in `assets/fonts/` with its SIL Open Font Licence. That typography is scoped to the presentation; the navigation and film keep the system sans-serif. On phones the cards and diagrams reflow at 20px body text instead of shrinking a whole page.
 
-The address hash records where the visitor is, so the browser's Back button works and links can point to a page: `#slide-4` opens page 4, `#film` opens the phone film, `#qr` opens the QR code film, `#quiz` opens the video quiz, and `#menu` opens the menu. The public project page opens with no hash or at `#projects`. After code entry, `#welcome` offers a choice of the 73-second captioned tutorial (`#guide`) or slide 1. A direct link to an existing section still takes visitors to that section after code entry. Page 8 links to the phone film, page 11 to the QR film and page 12 to the AI video quiz. The closing page links to both films.
+The access form opens slide 1 directly. The four navigation buttons remain available across the presentation, both films and the AI quiz. Selecting Presentation returns to the last slide viewed in the open page. Slide 2 links to each part. The slide counter opens a list of all 16 headings.
+
+The address hash records the current section or slide. For example, `#slide-4` opens page 4, `#film` opens the phone film, `#qr` opens the QR code film and `#quiz` opens the video quiz. Older project, welcome, tutorial and menu bookmarks open the presentation. A direct link to an existing section still takes visitors to that section after code entry. Page 8 links to the phone film, page 11 to the QR film and page 12 to the AI video quiz. The closing page links to both films.
 
 The film's wording follows the presentation: the choice is *say yes* versus *say no, hang up and check*; the warning signs name the three responses (silence with silence, question with question, yes with no); and the closing advice is *Stop, check, report, ask*. The site's colours (teal, orange, yellow, purple, green and the pale card tints) are sampled from the slides, and every screen shares the title slide's teal canvas with its soft shapes. The slide diagrams (the device ring with spokes, the public/private iceberg, the routes bracketing into the scammer, the photo leader lines, the branching call and the arrows between the four steps) are drawn with CSS and one inline SVG; on narrow screens the cards stack and the connecting lines are dropped.
 
@@ -75,15 +77,15 @@ To replace a clip, keep the slot name (for example, `man-a.mp4` and `man-a.jpg`)
 
 ## QR code film
 
-A third menu choice, *View the interactive QR code scam film*, opens `#qr`. It follows the phone film's format but is built from three separate videos in `assets/QRScamAssets/` rather than one video with a branch point: `QRFraudPart1.m4v` (about 54 seconds) is the lead-in, and `QR Fraud Answer 1.m4v` and `QR Fraud Answer 2.m4v` (about 14 and 17 seconds) are the alternative endings. The filenames, spaces included, are referenced in `qr.js` and `scripts/site.py`; if you replace a video, keep its name or update both.
+The *QR code film* button opens `#qr`. It follows the phone film's format but is built from three separate videos in `assets/QRScamAssets/` rather than one video with a branch point: `QRFraudPart1.m4v` (about 54 seconds) is the lead-in, and `QR Fraud Answer 1.m4v` and `QR Fraud Answer 2.m4v` (about 14 and 17 seconds) are the alternative endings. The filenames, spaces included, are referenced in `qr.js` and `scripts/site.py`; if you replace a video, keep its name or update both.
 
 **The story.** A man replaces the QR code on a car park payment sign, and on a pub menu, with his own stickers. A driver scans the car park one and reaches a convincing payment page at `townpark-pay.example`, while the sign prints `townpark.example`. The lead-in stops on a frame with the A and B wording and "What would you do?" already in the picture.
 
 **The choice.** When the lead-in ends, the site's own two buttons appear: *Enter your details and continue* plays the scammed ending, and *Check the website address first* plays the check-first ending. On wide screens they dock beneath the wording in the video without covering it; on screens up to 900px wide they sit below the picture. The endings start straight on the action and carry no option text of their own.
 
-**After an ending** the viewer sees the outcome, then a *What to remember* page: pause, check the address, verify with the business. It includes the point that a real company may use a separate payment provider with a different address, so an unfamiliar address is a reason to verify rather than proof of fraud, and links to the presentation's QR code page (`#slide-11`). The viewer can watch the other ending, start again, or return to the menu. TownPark and the `.example` addresses are fictional, and a notice under the player says so.
+**After an ending** the viewer sees the outcome, then a *What to remember* page: pause, check the address, verify with the business. It includes the point that a real company may use a separate payment provider with a different address, so an unfamiliar address is a reason to verify rather than proof of fraud, and links to the presentation's QR code page (`#slide-11`). The viewer can watch the other ending, start again, or return to the presentation. TownPark and the `.example` addresses are fictional, and a notice under the player says so.
 
-**Behaviour.** `qr.js` loads only when the film is chosen, so opening the menu or the presentation never starts a video download. Once the lead-in can play through, the two endings are fetched one at a time at low priority, and a finished download is used directly; an unfinished one never delays the chosen ending. Offline (`file:`) copies skip the background fetch and play the adjacent files. Leaving any film for the menu pauses its video. There are no portrait-cropped versions of these videos, so phones show the 16:9 picture at full width with the controls and choices beneath.
+**Behaviour.** `qr.js` loads only when the film is chosen, so opening the presentation never starts a video download. Once the lead-in can play through, the two endings are fetched one at a time at low priority, and a finished download is used directly; an unfinished one never delays the chosen ending. Offline (`file:`) copies skip the background fetch and play the adjacent files. Leaving any film pauses its video. There are no portrait-cropped versions of these videos, so phones show the 16:9 picture at full width with the controls and choices beneath.
 
 **Video encoding.** The three videos are web-optimised H.264 at 1280×720 and 24 fps, about 13 MB in total (the supplied originals were 62 MB at 5 to 7 Mbps). The audio was copied untouched, the unused embedded cover image was dropped, the file index sits at the front so playback starts before the download finishes, and keyframes fall every two seconds so scrubbing is instant. Frame counts and durations match the originals exactly. To prepare a replacement, use:
 
@@ -182,7 +184,7 @@ Edit `index.html` for page and choice wording, `styles.css` for appearance and `
 
 ## Checks
 
-`make test` covers the film player, the access code and menu routing (including decryption and on-demand script loading), presentation navigation, and packaging. The regression checks use Node.js’s built-in test runner and Python’s standard library through uv:
+`make test` covers the film player, the access code and section routing (including decryption and on-demand script loading), presentation navigation, and packaging. The regression checks use Node.js’s built-in test runner and Python’s standard library through uv:
 
 ```sh
 make test

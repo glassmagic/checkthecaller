@@ -84,7 +84,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn("'QR Fraud Answer 2.m4v'", document)
         self.assertNotIn('QRScamAssets', document)
         self.assertIn('quiz: function', document)
-        self.assertIn("guide.src = 'opening-links.mp4'", document)
+        self.assertNotIn('opening-links.mp4', document)
         self.assertIn('function windowWorld(', document)
         for name in site.QUIZ_FILES:
             if name.endswith('.mp4'):

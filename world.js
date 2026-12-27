@@ -1,8 +1,8 @@
-// The same decorative globe accompanies the project and its welcome screen.
+// Keep the same globe and motion preference when opening the presentation.
 (() => {
   'use strict';
-  const host = document.getElementById('world-entry');
-  const home = document.getElementById('project-home');
+  let host = document.getElementById('access-page');
+  const cover = document.getElementById('cover-world');
   const canvas = document.getElementById('world-canvas');
   const toggle = document.getElementById('motion-toggle');
   const c = canvas.getContext('2d');
@@ -285,9 +285,15 @@
     update();
   });
   document.addEventListener('visibilitychange', update);
-  const observer = new MutationObserver(update);
-  for (const section of [host, home])
-    observer.observe(section, { attributes: true, attributeFilter: ['hidden'] });
+  const observer = new MutationObserver(() => {
+    if (!host.hidden) return;
+    observer.disconnect();
+    cover.append(canvas, toggle);
+    host = cover;
+    targetX = targetY = 0;
+    update();
+  });
+  observer.observe(host, { attributes: true, attributeFilter: ['hidden'] });
   new ResizeObserver(update).observe(canvas);
   update();
 })();

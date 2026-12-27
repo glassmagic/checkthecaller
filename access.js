@@ -76,27 +76,23 @@
     }
   }
 
+  let lastSlide = '#slide-1';
   function sectionFor(hash) {
-    if (!hash || hash === '#projects') return 'projects';
-    if (hash === '#welcome') return 'welcome';
-    if (hash === '#guide') return 'guide';
     if (hash === '#film') return 'film';
     if (hash === '#qr') return 'qr';
     if (hash === '#quiz') return 'quiz';
-    if (/^#slide-\d+$/.test(hash)) return 'presentation';
-    return 'hub';
+    return 'presentation';
   }
-  function setHubBusy(busy) {
-    for (const id of ['open-film', 'open-qr', 'open-quiz', 'open-presentation', 'start-slides', 'guide-start']) $(id).disabled = busy;
+  function setNavBusy(busy) {
+    for (const name of Object.keys(SCRIPTS)) $('open-' + name).disabled = busy;
   }
   function reveal(section) {
-    $('world-entry').hidden = section !== 'projects' && section !== 'welcome';
-    $('project-home').hidden = section !== 'projects';
-    $('welcome-page').hidden = section !== 'welcome';
-    $('access-page').hidden = section !== 'access';
-    $('guide-page').hidden = section !== 'guide';
-    if (section === 'guide') prepareGuide();
-    $('hub').hidden = section !== 'hub';
+    for (const name of Object.keys(SCRIPTS)) {
+      const item = $('open-' + name);
+      if (name === section) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
+    if (section === 'presentation') lastSlide = window.location.hash;
     $('presentation').hidden = section !== 'presentation';
     $('experience').hidden = section !== 'film';
     $('film-skip-link').hidden = section !== 'film';
@@ -106,12 +102,12 @@
     // A hidden video keeps playing its sound, so stop whichever film was just left.
     for (const video of document.querySelectorAll('video')) if (video.closest('[hidden]')) video.pause();
     const focus = {
-      projects: 'project-title', welcome: 'welcome-title', access: 'access-title', guide: 'guide-title',
-      hub: 'hub-title', film: 'start', qr: 'qr-start', quiz: 'quiz-title', presentation: 'deck-stage',
+      film: 'start', qr: 'qr-start', quiz: 'quiz-title', presentation: 'deck-stage',
     };
     $(focus[section]).focus({ preventScroll: true });
   }
   function load(section, onReady) {
+    $('section-error').hidden = true;
     const src = SCRIPTS[section];
     if (!src || ready.has(src)) { onReady(); return; }
     if (offline) {
@@ -121,33 +117,33 @@
       return;
     }
     if (pending) return;
-    $('hub-error').hidden = true;
-    setHubBusy(true);
+    setNavBusy(true);
     const script = document.createElement('script');
     script.src = src;
     pending = script;
     script.onload = () => {
       pending = null;
       ready.add(src);
-      setHubBusy(false);
+      setNavBusy(false);
       onReady();
     };
     script.onerror = () => {
       pending = null;
       script.remove();
-      setHubBusy(false);
+      setNavBusy(false);
       if (sectionFor(window.location.hash) !== section) { route(); return; }
-      reveal('hub');
-      $('hub-error').textContent = `${NAMES[section]} could not load. Check your connection and try again.`;
-      $('hub-error').hidden = false;
+      $('section-error').textContent = `${NAMES[section]} could not load. Check your connection and try again.`;
+      $('section-error').hidden = false;
     };
     document.head.append(script);
   }
-  // The address bar hash is the single source of truth for which section is open,
-  // so the browser's Back button returns to the menu or the previous page.
+  // Normalise old menu and welcome bookmarks without adding an extra Back step.
   function route() {
+    if (!unlocked) return;
     const section = sectionFor(window.location.hash);
-    if (section !== 'projects' && !unlocked) { reveal('access'); return; }
+    if (section === 'presentation' && !/^#slide-([1-9]|1[0-6])$/.test(window.location.hash)) {
+      window.history.replaceState(null, '', lastSlide);
+    }
     load(section, () => {
       if (sectionFor(window.location.hash) === section) reveal(section);
       else route(); // The viewer navigated away while the script was loading.
@@ -159,6 +155,8 @@
   }
   function unlock(code) {
     unlocked = true;
+    $('access-page').hidden = true;
+    $('site-header').hidden = false;
     $('access-code').value = '';
     try { window.sessionStorage.setItem(STORAGE_KEY, code); } catch (_error) { /* Storage is optional. */ }
     route();
@@ -181,39 +179,21 @@
     $('access-code').removeAttribute('aria-invalid');
     $('access-error').hidden = true;
   });
-  const guide = $('guide-video');
-  function prepareGuide() {
-    if (!guide.src) guide.src = 'assets/opening-links.mp4';
-  }
-  function playGuide() {
-    prepareGuide();
-    // Keep the play request in the click gesture. Native controls remain available
-    // if a browser requires a second tap or if someone follows a direct link.
-    guide.play().catch(() => {});
-  }
-  guide.addEventListener('error', () => { $('guide-retry').hidden = false; });
-  $('guide-retry').addEventListener('click', () => {
-    $('guide-retry').hidden = true;
-    guide.load();
-    playGuide();
-  });
-  $('open-guide').addEventListener('click', () => {
-    go('#guide');
-    playGuide();
-  });
-  for (const id of ['access-projects', 'welcome-projects']) $(id).addEventListener('click', () => go('#projects'));
-  for (const id of ['open-project', 'guide-back', 'hub-welcome']) $(id).addEventListener('click', () => go('#welcome'));
   for (const id of ['open-film', 'deck-open-film', 'slide-film-link']) $(id).addEventListener('click', () => go('#film'));
   for (const id of ['open-qr', 'deck-open-qr', 'qr-slide-film-link']) $(id).addEventListener('click', () => go('#qr'));
   for (const id of ['open-quiz', 'quiz-slide-link']) $(id).addEventListener('click', () => go('#quiz'));
   // Keep these links in step with the QR code and AI-powered scams pages.
   $('qr-open-presentation').addEventListener('click', () => go('#slide-11'));
   $('quiz-open-presentation').addEventListener('click', () => go('#slide-12'));
-  for (const id of ['open-presentation', 'film-open-presentation', 'start-slides', 'guide-start']) $(id).addEventListener('click', () => go('#slide-1'));
-  for (const id of ['deck-menu', 'film-menu', 'qr-menu', 'quiz-menu', 'deck-finish', 'welcome-menu']) $(id).addEventListener('click', () => go('#menu'));
+  for (const id of ['open-presentation', 'film-open-presentation']) $(id).addEventListener('click', () => go(lastSlide));
+  $('deck-finish').addEventListener('click', () => go('#slide-1'));
+  for (const [link, stage] of [['film-skip-link', 'video-stage'], ['qr-skip-link', 'qr-stage']]) {
+    $(link).addEventListener('click', event => {
+      event.preventDefault();
+      $(stage).focus();
+    });
+  }
   window.addEventListener('hashchange', route);
-  // The public home is already visible. Keep initial keyboard focus at the top.
-  if (window.location.hash) route();
   try {
     const saved = window.sessionStorage.getItem(STORAGE_KEY);
     if (saved) tryCode(saved, { quiet: true });

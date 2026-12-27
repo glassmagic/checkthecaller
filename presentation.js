@@ -5,6 +5,13 @@
   const stage = $('deck-stage');
   const pages = Array.from(stage.querySelectorAll('.slide'));
   const total = pages.length;
+  const jump = $('deck-jump');
+  pages.forEach((page, index) => {
+    const option = document.createElement('option');
+    option.textContent = (index + 1) + '. ' + page.querySelector('h2').textContent;
+    jump.append(option);
+  });
+  jump.addEventListener('change', () => goTo(jump.selectedIndex));
   let current = -1;
 
   const fromHash = () => {
@@ -14,6 +21,8 @@
   function show(index) {
     if (index === current) return;
     current = index;
+    jump.selectedIndex = index;
+    $('deck-progress').value = index + 1;
     pages.forEach((page, position) => { page.hidden = position !== index; });
     $('deck-back').disabled = index === 0;
     $('deck-next').hidden = index === total - 1;
