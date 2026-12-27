@@ -82,7 +82,7 @@
         <p>Learn to spot a scam and what to do if you’re unsure.</p>
         <form id="access-form" novalidate>
           <label for="access-code">Enter your access code</label>
-          <input id="access-code" name="access-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="access-error" required>
+          <input id="access-code" name="access-code" type="password" autocomplete="off" spellcheck="false" aria-describedby="access-error" required>
           <button id="access-submit" type="submit">Continue <span aria-hidden="true">→</span></button>
           <p class="access-error" id="access-error" role="alert" hidden></p>
         </form>
@@ -515,32 +515,26 @@
   <a class="skip-link" id="film-skip-link" href="#video-stage" hidden>Skip to the video</a>
   <a class="skip-link" id="qr-skip-link" href="#qr-stage" hidden>Skip to the video</a>
 
-  <main id="experience" hidden>
-    <div class="intro-heading">
-      <div class="intro-title">
-        <p class="eyebrow eyebrow-teal">WHEN THE PHONE RINGS · AN INTERACTIVE FILM</p>
-        <h1>Would you trust <span>this caller?</span></h1>
+  <main id="experience" class="film-view" hidden>
+    <section class="film-intro" id="start-screen" aria-labelledby="film-title">
+      <div class="film-intro-copy">
+        <h1 id="film-title">Would you trust this caller?</h1>
+        <p>Mrs Hartly gets a call from someone who says he works for her bank.</p>
+        <ol class="quiz-steps">
+          <li><span class="num num-teal" aria-hidden="true">1</span><div>Watch with sound on.</div></li>
+          <li><span class="num num-purple" aria-hidden="true">2</span><div>When the film pauses, choose what to say.</div></li>
+          <li><span class="num num-yellow" aria-hidden="true">3</span><div>See what happens. You can try both endings.</div></li>
+        </ol>
+        <button class="primary-button film-start" id="start" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start film</button>
       </div>
-      <p class="lead">You don’t know the voice. Watch the call, then choose your response.</p>
-    </div>
+      <img class="film-still" src="assets/poster.jpg" alt="">
+    </section>
 
-    <section class="player-card" id="player-card" aria-label="Interactive scam awareness film">
-    <ol class="steps" aria-label="Your progress">
-      <li id="step-watch" aria-current="step"><span>1</span> Watch</li>
-      <li id="step-choose"><span>2</span> Choose</li>
-      <li id="step-ending"><span>3</span> Learn</li>
-    </ol>
+    <section class="player-card" id="player-card" hidden aria-label="Interactive scam awareness film">
       <div class="video-stage" id="video-stage" tabindex="-1">
         <video id="film" preload="auto" playsinline poster="assets/poster.jpg" aria-label="A woman receives an unexpected phone call">
           Your browser cannot play this video. Please try a more recent browser.
         </video>
-        <div class="start-screen" id="start-screen">
-          <div class="start-content">
-            <span class="film-label">The unexpected call</span>
-            <button class="start-button" id="start" type="button"><span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5Z"/></svg></span><span class="start-label">Watch the story</span></button>
-            <p>Sound on · The story pauses for your choice</p>
-          </div>
-        </div>
         <div class="stage-notice" id="stage-notice" hidden><span id="stage-notice-text">Your turn to choose</span></div>
 
         <div class="commentary-banner" id="commentary-banner" hidden>
@@ -564,12 +558,12 @@
 
       <section class="story-panel choice-panel film-overlay" id="choice-panel" aria-labelledby="choice-title" hidden>
         <div class="overlay-content">
-        <div class="panel-heading"><p class="eyebrow">THE FILM IS PAUSED</p><h2 id="choice-title" tabindex="-1">What would you say?</h2><p>Choose a response to see how the call unfolds. You can watch both endings.</p></div>
+        <h2 id="choice-title" tabindex="-1">What would you say?</h2>
         <div class="choices">
-          <button class="choice" id="choose-wrong" type="button"><span class="choice-letter" aria-hidden="true">A</span><span><strong>Say yes and do as he asks</strong><span>Stay on the line and follow his instructions.</span></span><span class="choice-arrow" aria-hidden="true">→</span></button>
-          <button class="choice" id="choose-right" type="button"><span class="choice-letter" aria-hidden="true">B</span><span><strong>Say no, hang up and check</strong><span>End the call and contact the bank yourself.</span></span><span class="choice-arrow" aria-hidden="true">→</span></button>
+          <button class="choice" id="choose-wrong" type="button"><span class="choice-letter" aria-hidden="true">A</span><strong>Say yes and do as he asks</strong></button>
+          <button class="choice" id="choose-right" type="button"><span class="choice-letter" aria-hidden="true">B</span><strong>Say no, hang up and check</strong></button>
         </div>
-        <p class="reassurance">There’s no timer. Take as long as you need.</p>
+        <p class="reassurance">Take as long as you need.</p>
         </div>
       </section>
 
@@ -582,7 +576,7 @@
                 <h2 id="complete-title" tabindex="-1">Mrs Hartly lost all the money in her current account.</h2>
                 <p id="complete-description">She said yes. The caller was a scammer, and he got everything he asked for.</p>
               </div>
-              <div class="result-shortcuts"><button class="primary-button" id="result-warnings" type="button">See the warning signs <span aria-hidden="true">→</span></button><button class="text-button" id="result-replays" type="button">Watch another version</button></div>
+              <div class="result-shortcuts"><button class="primary-button" id="result-warnings" type="button">See the warning signs <span aria-hidden="true">→</span></button><button class="text-button" id="result-replays" type="button">Replay options</button></div>
               <p class="sr-only" id="other-note"></p>
               <p class="sr-only" id="commentary-note">Commentary replays the unsafe version from the start, with pauses and on-screen explanations.</p>
             </section>
@@ -616,16 +610,15 @@
               <p class="advice-source"><a href="https://www.takefive-stopfraud.org.uk/protect-yourself/impersonation-fraud/" target="_blank" rel="noopener noreferrer">Take Five advice (new tab)</a></p>
             </section>
             <section class="result-page" id="result-page-5" aria-labelledby="replay-title" hidden>
-              <p class="eyebrow">Explore the story</p>
-              <h2 id="replay-title" tabindex="-1">What would you like to watch?</h2>
+              <h2 id="replay-title" tabindex="-1">Watch again</h2>
           <div class="result-actions" id="result-actions">
             <div class="completion-actions">
               <button class="primary-button" id="other-ending" type="button">Watch the other ending <span aria-hidden="true">→</span></button>
-              <button class="text-button commentary-replay" id="watch-commentary" type="button" aria-describedby="commentary-note">Watch again with commentary</button>
-              <button class="text-button" id="restart" type="button">Start the story again</button>
+              <button class="text-button commentary-replay" id="watch-commentary" type="button" aria-describedby="commentary-note">Watch with commentary</button>
+              <button class="text-button" id="restart" type="button">Start again</button>
               <button class="text-button" id="film-open-presentation" type="button">Return to the presentation</button>
             </div>
-            <p class="closing-note"><strong>Be Enlightened, not Frightened.</strong> Practice the three responses until they come out automatically.</p>
+            <p class="closing-note"><strong>Be Enlightened, not Frightened.</strong></p>
           </div>
             </section>
           </div>
@@ -655,33 +648,27 @@
     <p class="sr-only" role="status" id="status" aria-live="polite"></p>
   </main>
 
-  <main id="qr-experience" hidden>
-    <div class="intro-heading">
-      <div class="intro-title">
-        <p class="eyebrow eyebrow-teal">WHEN A QR CODE IS PRESENT · AN INTERACTIVE FILM</p>
-        <h1>Would you scan <span>this code?</span></h1>
+  <main id="qr-experience" class="film-view" hidden>
+    <section class="film-intro" id="qr-start-screen" aria-labelledby="qr-film-title">
+      <div class="film-intro-copy">
+        <h1 id="qr-film-title">Would you scan this code?</h1>
+        <p>A driver scans a QR code to pay for parking. Is it safe to pay?</p>
+        <ol class="quiz-steps">
+          <li><span class="num num-teal" aria-hidden="true">1</span><div>Watch with sound on.</div></li>
+          <li><span class="num num-purple" aria-hidden="true">2</span><div>When the film pauses, choose what to do.</div></li>
+          <li><span class="num num-yellow" aria-hidden="true">3</span><div>See what happens. You can try both endings.</div></li>
+        </ol>
+        <button class="primary-button film-start" id="qr-start" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start film</button>
       </div>
-      <p class="lead">A small sticker can send you somewhere else. Watch what happens, then choose what the driver does.</p>
-    </div>
+      <img class="film-still" src="assets/qr-poster.jpg" alt="">
+    </section>
 
-    <section class="player-card qr-player" id="qr-player" aria-label="Interactive QR code scam awareness film">
-      <ol class="steps" aria-label="Your progress">
-        <li id="qr-step-watch" aria-current="step"><span>1</span> Watch</li>
-        <li id="qr-step-choose"><span>2</span> Choose</li>
-        <li id="qr-step-ending"><span>3</span> Learn</li>
-      </ol>
+    <section class="player-card qr-player" id="qr-player" hidden aria-label="Interactive QR code scam awareness film">
       <div class="qr-stage" id="qr-stage" tabindex="-1">
         <div class="qr-video-box">
           <video id="qr-film" preload="auto" playsinline poster="assets/qr-poster.jpg" aria-label="A driver scans a QR code on a car park payment sign">
             Your browser cannot play this video. Please try a more recent browser.
           </video>
-          <div class="start-screen" id="qr-start-screen">
-            <div class="start-content">
-              <span class="film-label">The sticker on the sign</span>
-              <button class="start-button" id="qr-start" type="button"><span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5Z"/></svg></span><span class="start-label">Watch the story</span></button>
-              <p>Sound on · The story pauses for your choice</p>
-            </div>
-          </div>
           <div class="stage-notice" id="qr-stage-notice" hidden><span id="qr-stage-notice-text">Your turn to choose</span></div>
         </div>
 
@@ -702,19 +689,25 @@
             </div>
           </div>
           <div class="qr-page" id="qr-page-1" hidden>
-            <p class="eyebrow">Remember these three steps</p>
             <h2 id="qr-remember-title" tabindex="-1">Pause. Check the address. Verify with the business.</h2>
             <ol class="safety-steps">
-              <li><strong>Pause.</strong> A sticker can hide the real code. Look at the website address after you scan.</li>
-              <li><strong>Check the address.</strong> Compare it with the one printed on the sign or on the company’s own website.</li>
-              <li><strong>Verify with the business.</strong> Use the operator’s own website, or ask staff if you are unsure.</li>
+              <li>A sticker can hide the real QR code.</li>
+              <li>Compare the web address with the one on the sign.</li>
+              <li>If unsure, ask staff or use the operator’s own website.</li>
             </ol>
-            <p class="qr-caveat">A real company may use a separate payment provider with a different address. An unfamiliar address is a reason to verify, not proof of fraud.</p>
+            <p class="qr-caveat">A business may use a separate payment provider with a different address. That’s a reason to check, not proof of fraud.</p>
             <div class="qr-actions">
               <button class="text-button" id="qr-back" type="button">← Back</button>
+              <button class="primary-button" id="qr-replays" type="button">Replay options <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="qr-page" id="qr-page-2" hidden>
+            <h2 id="qr-replay-title" tabindex="-1">Watch again</h2>
+            <div class="qr-actions">
               <button class="primary-button" id="qr-other-1" type="button">Watch the other ending <span aria-hidden="true">→</span></button>
-              <button class="text-button" id="qr-restart" type="button">Start the story again</button>
+              <button class="text-button" id="qr-restart" type="button">Start again</button>
               <button class="text-button" id="qr-open-presentation" type="button">Read about QR codes</button>
+              <button class="text-button" id="qr-replay-back" type="button">← Back</button>
             </div>
           </div>
         </section>
@@ -733,7 +726,7 @@
         <button id="qr-retry" class="primary-button" type="button">Try again</button>
       </div>
     </section>
-    <p class="qr-fiction">TownPark and the .example website addresses are fictional demonstration details.</p>
+    <p class="qr-fiction">TownPark and the .example addresses are fictional.</p>
     <p class="sr-only" role="status" id="qr-status" aria-live="polite"></p>
   </main>
 </body>

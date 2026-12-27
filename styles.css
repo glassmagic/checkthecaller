@@ -57,16 +57,12 @@ main { max-width: 1232px; padding: 1rem 1.5rem 1.5rem; margin: auto; }
 /* Controls that sit directly on the navy canvas. */
 .text-on-dark, .deck-nav .text-button { background: transparent; border-color: #ffffff80; color: white; }
 .text-on-dark:hover, .deck-nav .text-button:hover:enabled { background: #ffffff1c; border-color: white; }
-.section-bar :focus-visible, .deck-nav :focus-visible, .intro-heading :focus-visible { outline-color: var(--yellow); }
-.intro-heading { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 1.5rem; padding: 0 .2rem .9rem; color: white; }
+.section-bar :focus-visible, .deck-nav :focus-visible { outline-color: var(--yellow); }
 .eyebrow { font-size: .78rem; letter-spacing: .13em; font-weight: 700; line-height: 1.5; margin: 0 0 .8rem; color: var(--orange); }
 .eyebrow-teal { color: var(--teal); }
 .eyebrow-yellow { color: var(--yellow); }
-.intro-title .eyebrow { margin-bottom: .35rem; display: flex; align-items: center; gap: .65rem; color: var(--yellow); }
-.intro-title .eyebrow::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 h1 { font-weight: 700; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.15; letter-spacing: -.03em; margin: 0; }
 h1 span { color: var(--yellow); }
-.lead { max-width: 29rem; font-size: 1rem; line-height: 1.5; padding-bottom: 0; color: #dff0ee; }
 .desktop-break { display: none; }
 
 /* Shared icon badges: a coloured circle around a line icon. */
@@ -379,32 +375,45 @@ h1 span { color: var(--yellow); }
   .slide .never-list .icon-plain { display: none; }
 }
 
-/* The film. */
+/* Both films open with the same three-step introduction as the quiz.
+   Only the introduction or the player is in the layout at any one time. */
+.film-view { padding-block: 8px 12px; }
+.film-intro {
+  display: grid; grid-template-columns: 58% 42%; max-width: 986px;
+  margin: auto; background: white; overflow: hidden;
+}
+.film-intro-copy { padding: clamp(22px, 4svh, 40px); }
+.film-intro h1 { color: var(--navy); font-size: clamp(2rem, 3.6vw, 2.75rem); text-wrap: balance; }
+.film-intro-copy > p { margin-top: .75rem; font-size: 1.15rem; line-height: 1.4; }
+.film-intro .quiz-steps li { align-items: center; }
+.film-start { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-width: 11rem; font-size: 1.15rem; }
+.film-start svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+.film-still { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 66% center; }
+#qr-start-screen .film-still { object-position: 54% center; }
+
+/* Leave room for the site header and controls, plus the QR film's notice.
+   The video stays at its native ratio, with both ends of the timeline visible. */
+@media (min-width: 651px) {
+  .film-view:has(.film-intro:not([hidden])) {
+    display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 110px);
+  }
+  .film-intro { width: 100%; margin-block: 0; }
+  .film-view .player-card { width: min(100%, (100svh - 180px) * 16 / 9); margin: auto; }
+  .film-view .qr-player { width: min(100%, (100svh - 222px) * 16 / 9); }
+  .film-view .result-actions .completion-actions { grid-template-columns: 1fr 1fr; }
+  .film-view .result-shortcuts { grid-template-columns: 1fr 1fr; }
+}
+.player-card:is([data-phase="choice"], [data-phase="complete"], [data-phase="commentary-pause"]) .controls { display: none; }
+
 .player-card { background: var(--navy); border: 1px solid var(--keyline); border-radius: 20px; overflow: hidden; box-shadow: 0 22px 65px #05726d12, 0 2px 7px #05726d08; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; background: var(--glass); }
-.steps li { display: flex; justify-content: center; align-items: center; gap: .65rem; padding: .6rem; color: white; font-size: .9rem; border-bottom: 3px solid transparent; }
-.steps li + li { border-left: 1px solid var(--keyline); }
-.steps li > span { display: grid; place-items: center; flex-shrink: 0; width: 1.7rem; height: 1.7rem; border: 1px solid #aebfbf; border-radius: 50%; font-size: .8rem; }
-.steps li[aria-current] { background: #ffffff12; color: var(--gold); border-bottom-color: var(--gold); font-weight: 700; }
-.steps li[aria-current] > span { background: var(--gold); color: var(--navy); border-color: var(--gold); }
 /* width:100% keeps the width definite, so the ratio sets the height and min-height
    only ever makes the stage taller. Without it the ratio derives width from height
    and the stage overflows its card, clipping the second choice. */
-.video-stage { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; min-height: 32rem; background: var(--charcoal); overflow: hidden; }
+.video-stage { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; background: var(--charcoal); overflow: hidden; }
 video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-.start-screen { position: absolute; inset: 0; display: flex; align-items: flex-end; color: white; padding: 2.5rem; background: linear-gradient(0deg, #071a36f5, #071a3640 58%, #071a3608); }
-.start-content { display: grid; justify-items: start; gap: 1rem; }
-.film-label { font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.02em; }
-.start-button { display: inline-flex; align-items: center; gap: 16px; border: 1px solid #ffd27a; border-radius: 16px; background: var(--yellow); color: var(--ink); padding: 12px 24px 12px 12px; min-height: 76px; font-size: 1.15rem; font-weight: 700; box-shadow: 0 8px 24px #04302e40; }
-.play-symbol { display: grid; place-items: center; width: 50px; height: 50px; flex: 0 0 auto; border-radius: 50%; color: white; background: var(--teal); }
-.play-symbol svg { display: block; width: 28px; height: 28px; fill: currentColor; }
-.start-label { text-align: left; line-height: 1.3; }
-.start-button:hover { background: #ffc957; border-color: #fff; box-shadow: 0 10px 28px #04302e55; }
-.start-button:active { background: #e8a92a; box-shadow: 0 3px 10px #04302e30; }
 #play-pause, #qr-play-pause { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 #play-pause::before, #qr-play-pause::before { content: ''; width: 12px; height: 14px; flex-shrink: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 #play-pause[data-playing="true"]::before, #qr-play-pause[data-playing="true"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
-.start-content p { font-size: .88rem; color: #e6efee; }
 .stage-notice { position: absolute; inset: 0; display: grid; place-items: center; background: #1f2a2b77; text-align: center; padding: 1rem; color: white; }
 .stage-notice span { padding: .8rem 1.2rem; background: var(--teal-dark); border: 1px solid #ffffff30; border-radius: 8px; font-weight: 700; }
 .controls { display: flex; align-items: center; gap: 1rem; min-height: 72px; padding: .6rem 1.2rem; background: var(--navy); border-top: 1px solid #ffffff18; color: white; }
@@ -423,15 +432,13 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 .film-overlay p { color: #dff0ee; }
 .film-overlay .eyebrow { font-size: .78rem; color: var(--yellow); }
 .film-overlay :focus-visible { outline-color: var(--yellow); }
-.choice-panel .panel-heading { max-width: 36rem; }
+.choice-panel .overlay-content { max-width: 52rem; margin-inline: auto; text-align: center; }
 .choice-panel h2 { font-size: clamp(2rem, 4vw, 3rem); }
 .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.6rem 0 1.2rem; }
-.choice { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: .85rem; min-height: 164px; padding: 1.35rem 1.1rem; text-align: left; border: 2px solid #ffffff80; border-radius: 12px; color: var(--ink); background: #fff; }
+.choice { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .85rem; min-height: 96px; padding: 1.35rem 1.1rem; text-align: left; border: 2px solid #ffffff80; border-radius: 12px; color: var(--ink); background: #fff; }
 .choice:hover { border-color: var(--yellow); background: var(--cream); box-shadow: 0 0 0 3px #f6b93c40; }
 .choice-letter { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid #b5c9bf; border-radius: 6px; background: var(--grey); font-weight: 700; font-size: .85rem; }
 .choice strong { display: block; font-size: 1.12rem; line-height: 1.4; }
-.choice strong + span { display: block; margin-top: .6rem; font-size: .92rem; line-height: 1.5; color: var(--muted); }
-.choice-arrow { align-self: end; font-size: 1.3rem; }
 .story-panel .reassurance { font-size: .85rem; }
 /* Short explanation pages replace the nested scrolling area. */
 .complete-panel { position: relative; inset: auto; grid-area: 1 / 1; padding: 0; overflow: visible; scrollbar-gutter: auto; color: var(--ink); background: #f7faf8; }
@@ -491,13 +498,10 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 .no-script { background: white; padding: 1rem; border: 2px solid var(--ink); margin-top: 1rem; }
 @media (max-width: 900px) {
   main, .presentation { padding: .9rem 1.2rem; }
-  .intro-heading { gap: 1rem; }
-  .video-stage { min-height: 32rem; }
   .result-body { padding: 1.5rem; }
   .film-overlay { padding: 1.6rem; }
   .complete-panel { padding: 0; }
   .choice { padding: 1rem; gap: .6rem; }
-  .choice-arrow { display: none; }
   .slide { padding: 1.6rem 1.5rem 1.8rem; }
   .three-col, .four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step + .step::before { display: none; }
@@ -518,30 +522,17 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .commentary-actions > div { width: 100%; }
   .commentary-actions > div button { flex: 1; }
   main { padding: .7rem .8rem; }
-  .intro-heading { grid-template-columns: 1fr; gap: .4rem; padding: 0 .2rem .75rem; }
   h1 { font-size: 1.8rem; }
-  .intro-title .eyebrow { font-size: .72rem; letter-spacing: .09em; }
-  .lead { font-size: 1rem; line-height: 1.6; }
   .player-card { border-radius: 14px; }
-  .steps li { flex-direction: column; gap: .4rem; text-align: center; padding: .45rem .3rem; font-size: .78rem; }
-  .steps li > span { width: 1.5rem; height: 1.5rem; }
-  .video-stage { min-height: 34rem; }
-  .start-screen { padding: 1.4rem; }
-  .start-content { gap: .8rem; }
-  .film-label { font-size: 1.6rem; }
-  .start-button { padding: .8rem 1.1rem; font-size: 1rem; }
-  .start-content p { font-size: .82rem; }
   .controls { padding: .5rem .65rem; gap: .5rem; flex-wrap: wrap; }
   .control-button { min-width: 64px; font-size: .8rem; padding: .4rem .5rem; }
   .sound { min-width: 107px; }
   .time { font-size: .75rem; }
   .film-overlay { padding: 1.25rem; }
   .choice-panel h2 { font-size: 2rem; }
-  .choice-panel .panel-heading > p:not(.eyebrow) { display: none; }
   .choices { grid-template-columns: 1fr; gap: .8rem; margin-block: 1.2rem; }
   .choice { min-height: 102px; align-items: center; }
   .choice strong { font-size: 1.08rem; }
-  .choice strong + span { display: none; }
   .complete-panel { padding: 0; }
   .result-body { padding: 1rem; }
   .result-summary { padding: .9rem; }
@@ -573,14 +564,9 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 
 @media (max-width: 650px) {
   main, .presentation { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-  .intro-heading { padding: 0 4px 8px; gap: 3px; }
-  .intro-title .eyebrow { display: none; }
   h1 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -.035em; }
-  .lead { display: none; }
   .player-card { border-radius: 12px; }
-  .steps li { flex-direction: row; gap: .35rem; padding: 6px 3px; font-size: .82rem; }
-  .steps li > span { width: 22px; height: 22px; font-size: .72rem; }
-  .video-stage { aspect-ratio: auto; min-height: max(22rem, calc(100svh - 253px)); }
+  .video-stage { aspect-ratio: auto; min-height: max(22rem, calc(100svh - 184px)); }
   /* Measure all screens from the start. At enlarged text sizes the page may
      grow, but panels never acquire a nested scroll area or clip their controls. */
   .complete-panel[hidden] { display: flex !important; }
@@ -602,12 +588,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .safety-steps li { margin-bottom: .5rem; }
   .result-page .advice-source { font-size: .9rem; }
   .result-page[hidden] { pointer-events: none; }
-  .start-screen { padding: 20px; }
-  .start-content { width: 100%; gap: 12px; }
-  .film-label { font-size: 1.45rem; }
-  .start-button { justify-content: center; width: 100%; min-height: 72px; padding: 10px 14px; gap: 12px; font-size: 1.05rem; }
-  .play-symbol { width: 44px; height: 44px; }
-  .start-content p { font-size: .86rem; line-height: 1.4; }
   .choice-panel { padding: 20px 16px; overflow: visible; }
   .choice-panel h2 { font-size: 1.65rem; line-height: 1.15; font-weight: 700; }
   .choices { gap: 12px; margin: 20px 0 16px; }
@@ -622,8 +602,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .control-button, .sound { min-height: 44px; min-width: 64px; font-size: .9rem; padding: 6px 10px; }
   .sound { min-width: 104px; white-space: nowrap; }
   #play-pause, #qr-play-pause { min-width: 76px; padding-inline: 8px; }
-  /* Controls keep their space when disabled so the page does not jump. */
-  .player-card[data-phase="choice"] .controls, .player-card[data-phase="complete"] .controls { visibility: hidden; }
   .commentary-banner { min-height: 54px; padding: 6px 10px; }
   .commentary-banner > span { max-width: 10rem; font-size: .83rem; line-height: 1.3; }
   .commentary-banner button { font-size: .83rem; }
@@ -705,10 +683,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .deck-nav > button:first-child, .deck-nav > button:last-child { min-width: 0; min-height: 48px; padding: .5rem .8rem; }
 }
 
-@media (max-width: 650px) and (orientation: landscape) {
-  .video-stage { aspect-ratio: 16 / 9; min-height: 24rem; }
-}
-
 /* The QR code film. Its lead-in carries the A and B wording inside the picture, so the
    page's own buttons dock beneath that text on wide screens and sit below the video on
    narrow ones. The endings start straight on the action and end on their own message. */
@@ -740,16 +714,8 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .qr-panel { position: static; }
   .qr-choice { grid-template-columns: 1fr; padding: 1rem; background: var(--glass); }
   .qr-complete { display: block; padding: 1.2rem 1rem 1.4rem; }
-  .qr-player[data-phase="choice"] .controls, .qr-player[data-phase="complete"] .controls { display: none; }
 }
 @media (max-width: 650px) {
-  /* A phone's 16:9 picture is only about 210px tall, so the start screen must be compact. */
-  .qr-video-box .start-screen { padding: 12px; }
-  .qr-video-box .start-content { gap: 6px; }
-  .qr-video-box .film-label { font-size: 1.05rem; }
-  .qr-video-box .start-button { min-height: 52px; padding: 6px 12px; gap: 10px; font-size: .95rem; }
-  .qr-video-box .play-symbol { width: 36px; height: 36px; }
-  .qr-video-box .start-content p { display: none; }
   .qr-actions button { flex: 1 1 100%; }
 }
 
@@ -940,7 +906,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #site-header button svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #open-qr svg { stroke: none; fill: currentColor; }
 #section-error { text-align: center; margin-top: 1rem; }
-#experience, #qr-experience { padding-top: .45rem; }
+
 .presentation { padding-block: 0; max-width: min(1232px, max(1000px, calc(177.78svh - 272px))); }
 #deck-progress {
   display: block; appearance: none; color: var(--gold); background: #ffffff35;
@@ -949,7 +915,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #deck-progress::-webkit-progress-bar { background: transparent; }
 #deck-progress::-webkit-progress-value { background: var(--gold); border-radius: 8px; }
 #deck-progress::-moz-progress-bar { background: var(--gold); }
-.deck-stage, .player-card, .quiz-panel { border-radius: 20px; box-shadow: 0 0 0 1px var(--keyline), 0 20px 60px #020e2433; }
+.deck-stage, .player-card, .quiz-panel, .film-intro { border-radius: 20px; box-shadow: 0 0 0 1px var(--keyline), 0 20px 60px #020e2433; }
 .slide:not(.slide-cover, .slide-closing) {
   padding-top: 0;
   padding-bottom: 3cqw;
@@ -986,12 +952,12 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #deck-count::before { content: 'Slide '; }
 #quiz-experience .section-bar { justify-content: center; color: var(--gold); }
 #quiz-experience { padding-top: 0; }
-#quiz-begin, #quiz-next, #quiz-open-presentation, #quiz-slide-link {
+#quiz-begin, #quiz-next, #quiz-open-presentation, #quiz-slide-link, .primary-button.film-start {
   background: var(--gold); color: var(--navy); border-color: #edbc60;
 }
-#quiz-begin:hover, #quiz-next:hover, #quiz-open-presentation:hover, #quiz-slide-link:hover { background: #ffe8b5; }
+#quiz-begin:hover, #quiz-next:hover, #quiz-open-presentation:hover, #quiz-slide-link:hover, .film-start:hover { background: #ffe8b5; }
 @media (prefers-reduced-motion: no-preference) {
-  .entry-copy, .intro-heading, .quiz-panel { animation: arrive .34s ease-out; }
+  .entry-copy, .film-intro, .quiz-panel { animation: arrive .34s ease-out; }
   .slide { animation: reveal-slide .22s ease-out; }
   #deck-progress::-webkit-progress-value { transition: width .25s ease; }
 }
@@ -1035,7 +1001,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 @media (max-width: 650px) {
   #deck-progress { margin-bottom: 8px; }
-  .deck-stage, .player-card, .quiz-panel { border-radius: 15px; }
+  .deck-stage, .player-card, .quiz-panel, .film-intro { border-radius: 15px; }
   .slide:not(.slide-cover, .slide-closing) { padding-bottom: 20px; }
   .slide:not(.slide-cover, .slide-closing) > h2, .slide > .eyebrow:first-child { margin-inline: -18px; padding-inline: 18px; }
   .slide > .eyebrow:first-child, .slide.slide-welcome > h2 { padding-top: 18px; }
@@ -1304,4 +1270,122 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .slide .branch-card .row .icon { display: none; }
   .slide .branch-card .card-inner { padding: 3px; }
   .presentation .slide .branch-card { padding-block: 4px; gap: 3px; }
+}
+
+/* Compact spacing leaves Start film and playback controls in view on laptops. */
+@media (min-width: 651px) and (max-height: 800px) {
+  .film-intro h1 { font-size: clamp(34px, 3.55vw, 44px); }
+  .film-intro-copy { padding: 24px 30px; }
+  .film-intro .quiz-steps { gap: 12px; margin: 18px 0; }
+  .film-view .result-body, .film-view .qr-complete { padding: 18px 24px; }
+  .film-view .result-navigation { padding-block: 7px; }
+  .film-view .result-actions { padding-top: .5rem; }
+  .film-view .safety-steps li { line-height: 1.35; margin-bottom: .4rem; }
+  .film-view .qr-actions { margin-top: 12px; }
+  .film-view .qr-choice { padding: 24px 16px 10px; }
+  .film-view .qr-choice-button { min-height: 50px; padding: 6px 12px; gap: .55rem; }
+  .film-view .complete-panel h2, .film-view .qr-complete h2 { font-size: 1.45rem; }
+  .film-view .complete-panel p, .film-view .qr-complete p { line-height: 1.35; }
+}
+@media (min-width: 651px) and (max-height: 680px) {
+  .film-view .controls { min-height: 58px; padding-block: 5px; }
+  .film-view .player-card { width: min(100%, (100svh - 166px) * 16 / 9); }
+  .film-view .qr-player { width: min(100%, (100svh - 204px) * 16 / 9); }
+  .film-view .qr-fiction { margin-top: 10px; }
+  .film-view .qr-choice-button { font-size: .95rem; }
+  .film-view .result-body, .film-view .qr-complete { padding: 12px 18px; }
+  .film-view .qr-actions button { min-height: 46px; padding: 8px 10px; }
+  .film-view .result-page > p + p { margin-top: .4rem; }
+  .film-view .safety-steps { margin-bottom: .4rem; }
+  .film-intro .quiz-steps { gap: 8px; margin: 14px 0; }
+  .film-intro-copy { padding: 18px 24px; }
+}
+@media (max-width: 760px) {
+  .film-intro { max-width: 520px; grid-template-columns: 1fr; }
+  .film-intro-copy { padding: 18px; }
+  .film-intro h1 { font-size: clamp(28px, 7.5vw, 36px); }
+  .film-intro-copy > p { font-size: 1.05rem; }
+  .film-still { grid-row: 1; height: clamp(105px, 21svh, 215px); object-position: center 38%; }
+  .film-start { width: 100%; }
+  .film-view .qr-fiction { margin-top: 10px; }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  .film-still { display: none; }
+  .film-intro-copy { padding: 14px; }
+  .film-intro .quiz-steps { line-height: 1.3; margin: 14px 0; }
+  .film-intro-copy > p { margin-top: 8px; line-height: 1.3; }
+}
+
+/* On completion, the advice takes the place of the QR video on phones. */
+@media (min-width: 651px) and (max-width: 900px) {
+  .film-view .qr-choice { grid-template-columns: 1fr 1fr; padding: 4px; gap: 6px; }
+}
+@media (max-width: 900px) {
+  .qr-player[data-phase="complete"] .qr-video-box { display: none; }
+  .qr-complete { padding: 16px; }
+  .qr-complete h2 { font-size: 1.35rem; }
+  .qr-complete p, .qr-complete .safety-steps li { font-size: 1rem; line-height: 1.35; }
+  .qr-actions { margin-top: 12px; gap: 8px; }
+  .qr-actions button { min-height: 46px; padding: 8px; }
+}
+@media (max-width: 650px) {
+  .qr-player .qr-actions { display: grid; }
+  #qr-page-1 .qr-actions { grid-template-columns: auto 1fr; }
+  .qr-fiction { font-size: 16px; line-height: 1.25; }
+  .result-actions .completion-actions { gap: 8px; }
+}
+@media (max-width: 650px) and (max-height: 680px) {
+  .film-view { padding-block: 4px; }
+  .film-view .result-body, .film-view .qr-complete { padding: 10px; }
+  .film-view .complete-panel p, .film-view .safety-steps li, .qr-complete p { line-height: 1.22; }
+  .film-view .safety-steps li { margin-bottom: .3rem; padding: 0; }
+  .film-view .safety-steps { margin-bottom: .4rem; }
+  .film-view .result-navigation { min-height: 56px; padding: 4px 8px; }
+  .film-view .result-navigation button { min-height: 44px; }
+  .film-view .qr-complete h2 { font-size: 1.22rem; margin-bottom: 8px; }
+  .film-view .qr-caveat { padding: 8px; }
+  .film-view .result-actions .completion-actions { gap: 6px; }
+  .film-view .result-actions .completion-actions button { min-height: 44px; padding: 6px; }
+  .film-view .closing-note { margin-top: 8px; }
+  .film-view .result-page > p + p { margin-top: 6px; }
+  .film-view .result-takeaway { padding: 8px; }
+  .film-intro .quiz-steps { gap: 8px; margin: 10px 0; }
+  .film-intro .film-start { min-height: 48px; padding-block: 8px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .film-view { padding-block: 4px; }
+  .film-view .film-intro { grid-template-columns: 1fr; max-width: 760px; }
+  .film-still { display: none; }
+  .film-intro-copy { padding: 12px 16px; }
+  .film-intro h1 { font-size: 26px; }
+  .film-intro-copy > p { font-size: 18px; margin-top: 5px; }
+  .film-intro .quiz-steps { gap: 6px; margin: 10px 0; line-height: 1.2; }
+  .film-intro .num { width: 28px; height: 28px; font-size: 16px; }
+  .film-intro .film-start { min-height: 44px; padding-block: 6px; }
+  .film-view .player-card { width: 100%; }
+  .film-view .controls { min-height: 52px; padding-block: 3px; }
+  .film-view .video-stage { aspect-ratio: auto; min-height: calc(100svh - 124px); }
+  /* Results replace the controls, so reserve just the remaining space during playback. */
+  .player-card:not([data-phase="choice"], [data-phase="commentary-pause"]) .complete-panel[hidden] { margin-bottom: -52px; }
+  .film-view .result-body { padding: 8px 14px; }
+  .film-view .result-page { max-width: none; }
+  .film-view .result-summary { padding: 8px 12px; }
+  .film-view .complete-panel h2, .film-view .complete-panel .eyebrow { margin-bottom: 5px; }
+  .film-view .result-navigation { min-height: 52px; padding: 3px 10px; }
+  .film-view .result-navigation button, .film-view .result-actions button { min-height: 44px; padding-block: 6px; }
+  .film-view .result-actions .completion-actions { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .film-view .safety-steps li { margin-bottom: 4px; }
+  .film-view .commentary-banner { min-height: 52px; padding: 4px 12px; }
+  .film-view .commentary-panel { inset: 52px 0 0; max-height: none; padding: 8px 14px; justify-content: center; }
+  .film-view .commentary-copy { overflow: visible; }
+  .film-view .commentary-copy > p:last-child { line-height: 1.3; }
+  .film-view .commentary-actions { margin-top: 6px; justify-content: end; }
+  .film-view .commentary-actions > p, #hold-commentary { display: none; }
+  .film-view .qr-video-box { width: min(100%, (100svh - 162px) * 16 / 9); margin-inline: auto; }
+  .film-view .qr-choice { position: static; grid-template-columns: 1fr 1fr; padding: 4px; gap: 6px; }
+  .film-view .qr-caveat { padding-block: 7px; }
+  .film-view .qr-fiction { margin-top: 4px; }
+  .film-view .qr-player .qr-actions { display: flex; flex-wrap: wrap; }
+  .film-view .qr-player .qr-actions button { flex: auto; }
+  .film-view .qr-complete { padding: 10px 16px; }
 }

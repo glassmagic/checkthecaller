@@ -14,12 +14,12 @@
     scam: {
       label: 'THE UNSAFE CHOICE',
       title: 'The driver’s details were sent to a fraudulent website.',
-      text: 'The page looked convincing and even showed a payment-success message. But it was townpark-pay.example, not the company’s own address, townpark.example. A convincing page can still be fake.',
+      text: 'The sign said townpark.example. The fake page at townpark-pay.example even showed a payment confirmation.',
     },
     check: {
       label: 'THE SAFER CHOICE',
       title: 'The driver checked the address before entering anything.',
-      text: 'The sign said townpark.example. The page said townpark-pay.example. The driver closed it and found an approved way to pay through the company’s own website. At the pub, a customer asked staff about the sticker on the menu.',
+      text: 'The sign said townpark.example. The page said townpark-pay.example. The driver closed it and used the company’s own website. At the pub, a customer checked with staff.',
     },
   };
   const $ = id => document.getElementById(id);
@@ -101,17 +101,14 @@
   function renderPages() {
     $('qr-page-0').hidden = page !== 0;
     $('qr-page-1').hidden = page !== 1;
+    $('qr-page-2').hidden = page !== 2;
   }
   function render() {
     $('qr-player').setAttribute('data-phase', phase);
     $('qr-start-screen').hidden = phase !== 'start';
+    $('qr-player').hidden = phase === 'start';
     $('qr-choice').hidden = phase !== 'choice';
     $('qr-complete').hidden = phase !== 'complete';
-    const active = phase === 'choice' ? 'choose' : ['ending', 'complete'].includes(phase) ? 'ending' : 'watch';
-    for (const step of ['watch', 'choose', 'ending']) {
-      if (step === active) $(`qr-step-${step}`).setAttribute('aria-current', 'step');
-      else $(`qr-step-${step}`).removeAttribute('aria-current');
-    }
     syncControls();
   }
 
@@ -200,7 +197,7 @@
   function showPage(next) {
     page = next;
     renderPages();
-    focus(page === 0 ? 'qr-complete-title' : 'qr-remember-title');
+    focus(['qr-complete-title', 'qr-remember-title', 'qr-replay-title'][page]);
   }
 
   $('qr-start').addEventListener('click', start);
@@ -209,6 +206,8 @@
   $('qr-choose-check').addEventListener('click', () => choose('check'));
   for (const id of ['qr-other-0', 'qr-other-1']) $(id).addEventListener('click', () => choose(selected === 'check' ? 'scam' : 'check'));
   $('qr-remember').addEventListener('click', () => showPage(1));
+  $('qr-replays').addEventListener('click', () => showPage(2));
+  $('qr-replay-back').addEventListener('click', () => showPage(1));
   $('qr-back').addEventListener('click', () => showPage(0));
   $('qr-play-pause').addEventListener('click', () => {
     if (!isPlayback()) return;

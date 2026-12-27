@@ -5,7 +5,7 @@
   const SOURCES = { right: 'ScamProtection_Right.m4v', wrong: 'ScamProtection_Wrong.m4v' };
   const PORTRAIT_SOURCES = { right: 'assets/portrait-right.mp4', wrong: 'assets/portrait-wrong.mp4' };
   const portraitQuery = window.matchMedia?.('(max-width: 650px) and (orientation: portrait)');
-  const compactQuery = window.matchMedia?.('(max-width: 650px)');
+  const compactQuery = window.matchMedia?.('(max-width: 650px), (max-height: 540px)');
   const isCompact = () => Boolean(compactQuery?.matches);
   const sourceFor = branch => (portraitQuery?.matches ? PORTRAIT_SOURCES : SOURCES)[branch];
   const LABELS = { right: 'Say no, hang up and check', wrong: 'Say yes and do as he asks' };
@@ -104,15 +104,11 @@
   function render() {
     $('player-card').setAttribute('data-phase', phase);
     $('start-screen').hidden = phase !== 'start';
+    $('player-card').hidden = phase === 'start';
     $('choice-panel').hidden = phase !== 'choice';
     $('complete-panel').hidden = phase !== 'complete';
     $('commentary-banner').hidden = !isCommentary();
     $('commentary-panel').hidden = phase !== 'commentary-pause';
-    const active = phase === 'choice' ? 'choose' : ['ending', 'complete'].includes(phase) || isCommentary() ? 'ending' : 'watch';
-    for (const step of ['watch', 'choose', 'ending']) {
-      if (step === active) $(`step-${step}`).setAttribute('aria-current', 'step');
-      else $(`step-${step}`).removeAttribute('aria-current');
-    }
     syncControls();
   }
   function renderResultPages() {
@@ -221,6 +217,12 @@
     video.poster = portraitQuery?.matches ? 'assets/poster-portrait.jpg' : 'assets/poster.jpg';
     const source = sourceFor(loaded || selected || 'right');
     if (source === loadedSource) return;
+    // An ended file may be a fraction longer than its other orientation.
+    // Choose the correct source on replay, without seeking past the new file.
+    if (phase === 'complete') {
+      for (const pendingSource of backgroundLoads.keys()) cancelBackgroundLoad(pendingSource);
+      return;
+    }
     const time = pendingSeek ?? video.currentTime;
     const resume = pendingSeek !== null ? resumeAfterSeek : isPlayback() && !video.paused;
     generation++;

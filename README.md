@@ -45,7 +45,7 @@ The presentation names nobody. Page 1 is bylined with the date alone and page 2 
 
 To set or change the code, or the details: keep the plain text in `private/speaker.json` (ignored by Git; copy `private/speaker.example.json` to start), then run `make private`, type the code when asked (or pass `ACCESS_CODE=...`), rebuild and deploy. Anyone with the old code must be given the new one. Because the whole repository is public, never commit the plain-text file or the code, and remember that codes used before this scheme remain visible in Git history, so choose a fresh one.
 
-Each section loads its script on first use. Opening the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a visible text field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
+Each section loads its script on first use. Opening the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a masked password field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
 
 This is a lightweight entry screen, **not authentication**. The static HTML and videos remain publicly accessible, and a short code can be guessed offline against the sealed file, so it deters casual scraping rather than a determined attacker. The site remains a static Netlify Drop package without a backend.
 
@@ -83,7 +83,7 @@ The *QR code film* button opens `#qr`. It follows the phone film's format but is
 
 **The choice.** When the lead-in ends, the site's own two buttons appear: *Enter your details and continue* plays the scammed ending, and *Check the website address first* plays the check-first ending. On wide screens they dock beneath the wording in the video without covering it; on screens up to 900px wide they sit below the picture. The endings start straight on the action and carry no option text of their own.
 
-**After an ending** the viewer sees the outcome, then a *What to remember* page: pause, check the address, verify with the business. It includes the point that a real company may use a separate payment provider with a different address, so an unfamiliar address is a reason to verify rather than proof of fraud, and links to the presentation's QR code page (`#slide-11`). The viewer can watch the other ending, start again, or return to the presentation. TownPark and the `.example` addresses are fictional, and a notice under the player says so.
+**After an ending** the viewer sees the outcome, then a *What to remember* page: pause, check the address, verify with the business. It includes the point that a real company may use a separate payment provider with a different address, so an unfamiliar address is a reason to verify rather than proof of fraud, and links to the presentation's QR code page (`#slide-11`). Replay options let the viewer watch the other ending, start again or return to the presentation. TownPark and the `.example` addresses are fictional, and a notice under the player says so.
 
 **Behaviour.** `qr.js` loads only when the film is chosen, so opening the presentation never starts a video download. Once the lead-in can play through, the two endings are fetched one at a time at low priority, and a finished download is used directly; an unfinished one never delays the chosen ending. Offline (`file:`) copies skip the background fetch and play the adjacent files. Leaving any film pauses its video. There are no portrait-cropped versions of these videos, so phones show the 16:9 picture at full width with the controls and choices beneath.
 
@@ -127,7 +127,7 @@ Both videos are tracked directly in Git, and `dist` is ignored. Each video is be
 
 ## Story behaviour
 
-- The viewer presses “Watch the story”; sound does not autoplay on arrival.
+- Both films open with a brief introduction and a Start film button. Playback begins only when the viewer chooses it.
 - The shared introduction uses the right-ending film, with the matching portrait version on upright phones.
 - Playback pauses at the 30-second boundary and displays two equally styled choices, with no time limit.
 - “Follow the caller’s instructions” plays `ScamProtection_Wrong.m4v` from 30 seconds.
@@ -159,7 +159,7 @@ Once the active film reports that it can play through, the other ending download
 
 ### Guided commentary replay
 
-After either ending, **Watch again with commentary** replays the unsafe version from zero. Six on-screen explanations pause the video. On phones they use shorter wording and wait for **Continue film**, giving unlimited reading time. On desktop they resume after 12 seconds. **Keep paused** gives unlimited reading time; **Continue film** resumes immediately. Switching to another tab during a commentary pause holds it until the viewer chooses to continue. **Exit commentary** starts the normal interactive story again. The replay reuses the unsafe film for the current orientation; no voice services or runtime libraries are needed.
+After either ending, **Watch with commentary** replays the unsafe version from zero. Six on-screen explanations pause the video. On phones they use shorter wording and wait for **Continue film**, giving unlimited reading time. On desktop they resume after 12 seconds. **Keep paused** gives unlimited reading time; **Continue film** resumes immediately. Switching to another tab during a commentary pause holds it until the viewer chooses to continue. **Exit commentary** starts the normal interactive story again. The replay reuses the unsafe film for the current orientation; no voice services or runtime libraries are needed.
 
 The replay passes through the original 30-second choice automatically. Completing it shows the unsafe outcome and the usual replay options. Rewinding lets the viewer see the explanations again; seeking forward stops at the first unseen warning. Error retries preserve the guided replay and already-seen warnings. The notes and their controls stay over the film without scrolling the page.
 

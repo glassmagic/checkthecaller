@@ -13,7 +13,7 @@ const FIELDS = { name: 'Test Presenter', greeting: 'Hello, I’m Test', role: 'T
 let payload;
 before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
 
-const IDS = ['access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'site-header', 'section-error',
+const IDS = ['start-screen', 'qr-start-screen', 'video-stage', 'qr-stage', 'access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'site-header', 'section-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-open-presentation', 'film-skip-link', 'start',
   'open-quiz', 'quiz-experience', 'quiz-title', 'quiz-open-presentation', 'quiz-slide-link',
@@ -423,4 +423,9 @@ test('a pending script cannot take the viewer away from their selected slide', a
   location.hash = '#slide-11';
   scripts[2].onerror();
   assert.deepEqual(visible(), ['presentation']);
+});
+
+test('the shared code is masked by a native password field', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.match(html, /<input id="access-code"[^>]*type="password"/);
 });

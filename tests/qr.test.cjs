@@ -76,7 +76,7 @@ test('the film opens on a start screen, loads only the lead-in, and does not aut
   assert.equal($('qr-choice').hidden, true);
   assert.equal($('qr-complete').hidden, true);
   assert.equal($('qr-play-pause').disabled, true);
-  assert.equal($('qr-step-watch').attributes['aria-current'], 'step');
+  assert.equal($('qr-player').hidden, true);
 });
 
 test('starting plays the lead-in, and the choice buttons appear only when it ends', () => {
@@ -90,7 +90,7 @@ test('starting plays the lead-in, and the choice buttons appear only when it end
   end();
   assert.equal($('qr-choice').hidden, false);
   assert.equal($('qr-player').attributes['data-phase'], 'choice');
-  assert.equal($('qr-step-choose').attributes['aria-current'], 'step');
+  assert.equal($('qr-player').hidden, false);
   assert.equal($('qr-play-pause').disabled, true);
   assert.equal(focused(), 'qr-choice-title');
   assert.equal(video.paused, true, 'the last frame stays up, carrying the wording');
@@ -112,7 +112,6 @@ test('choosing A plays the scammed ending straight away, from the start of that 
   assert.equal($('qr-choice').hidden, true);
   assert.equal(video.paused, false, 'the viewer pressed a button, so the ending plays at once');
   assert.equal($('qr-player').attributes['data-phase'], 'ending');
-  assert.equal($('qr-step-ending').attributes['aria-current'], 'step');
   assert.equal(focused(), 'qr-stage');
 });
 
@@ -144,6 +143,13 @@ test('each ending finishes on its own outcome, then offers what to remember', ()
   assert.equal($('qr-page-0').hidden, true);
   assert.equal($('qr-page-1').hidden, false);
   assert.equal(focused(), 'qr-remember-title');
+  $('qr-replays').click();
+  assert.equal($('qr-page-1').hidden, true);
+  assert.equal($('qr-page-2').hidden, false);
+  assert.equal(focused(), 'qr-replay-title');
+  $('qr-replay-back').click();
+  assert.equal($('qr-page-2').hidden, true);
+  assert.equal($('qr-page-1').hidden, false);
   $('qr-back').click();
   assert.equal($('qr-page-0').hidden, false);
   // The safer ending reads differently.
@@ -285,7 +291,7 @@ test('a failed or incomplete background download never delays the chosen ending'
 });
 
 test('the fictional-company notice is always on the page', () => {
-  assert.match(html, /TownPark and the \.example website addresses are fictional demonstration details\./);
+  assert.match(html, /<p class="qr-fiction">TownPark and the \.example addresses are fictional\.<\/p>/);
 });
 
 test('the caveat about legitimate payment providers is part of what to remember', () => {

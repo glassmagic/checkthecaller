@@ -119,7 +119,10 @@ test('starts without autoplay and pauses at 30 seconds until a choice is made', 
   const { $, video, focused } = setup();
   assert.equal(video.paused, true);
   assert.equal($('start-screen').hidden, false);
+  assert.equal($('player-card').hidden, true);
   $('start').click();
+  assert.equal($('start-screen').hidden, true);
+  assert.equal($('player-card').hidden, false);
   assert.equal(video.paused, false);
   video.currentTime = 29.99;
   video.emit('timeupdate');
@@ -518,4 +521,17 @@ test('rotation cancels the obsolete background request and prepares the new form
   metadata();
   video.emit('canplaythrough');
   assert.equal(requests[2].source, 'assets/portrait-wrong.mp4');
+});
+
+test('rotating after the ending leaves the outcome in place until replay', () => {
+  const { $, video, decision, end, rotate } = setup();
+  decision();
+  $('choose-right').click();
+  end();
+  rotate(true);
+  assert.equal(video.loads, undefined);
+  assert.equal($('complete-panel').hidden, false);
+  assert.equal($('error-panel').hidden, true);
+  $('restart').click();
+  assert.equal(video.src, 'assets/portrait-right.mp4');
 });

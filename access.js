@@ -102,7 +102,9 @@
     // A hidden video keeps playing its sound, so stop whichever film was just left.
     for (const video of document.querySelectorAll('video')) if (video.closest('[hidden]')) video.pause();
     const focus = {
-      film: 'start', qr: 'qr-start', quiz: 'quiz-title', presentation: 'deck-stage',
+      film: $('start-screen').hidden ? 'video-stage' : 'start',
+      qr: $('qr-start-screen').hidden ? 'qr-stage' : 'qr-start',
+      quiz: 'quiz-title', presentation: 'deck-stage',
     };
     $(focus[section]).focus({ preventScroll: true });
   }
@@ -190,7 +192,9 @@
   for (const [link, stage] of [['film-skip-link', 'video-stage'], ['qr-skip-link', 'qr-stage']]) {
     $(link).addEventListener('click', event => {
       event.preventDefault();
-      $(stage).focus();
+      const prefix = stage === 'qr-stage' ? 'qr-' : '';
+      const target = $(prefix + 'start-screen').hidden ? stage : prefix + 'start';
+      $(target).focus();
     });
   }
   window.addEventListener('hashchange', route);
