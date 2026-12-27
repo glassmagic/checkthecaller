@@ -1,6 +1,6 @@
 # Check the Caller
 
-A single-page, accessible site with four parts behind a shared code. The navigation bar links the presentation *Staying Safer in an ever Changing Digital World*, the *Check the Caller* phone scam film, the QR code scam film and the *Can you spot AI?* video quiz. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
+A single-page, accessible site published as **Stay Safer Online**, with four parts behind a shared code. The navigation bar links the presentation *Staying Safer in an ever Changing Digital World*, the *Check the Caller* phone scam film, the QR code scam film and the *Can you spot AI?* video quiz. Built with plain HTML, CSS and JavaScript. No npm packages, backend, accounts, analytics or external services are used.
 
 ## Commands
 
@@ -27,7 +27,7 @@ Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local
 
 The HTML includes the styles, scripts, images, Carlito fonts and their licence, and the sealed payload that the access code unlocks. That payload carries no personal details, and neither the code nor the plain-text source in `private/` is ever packaged. All 16 presentation pages, both films, the phone commentary and the quiz work offline. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
 
-Keep all eighteen files together with their generated names. Re-running `make local` replaces the generated folder, so edit the source files rather than this copy. The folder is ignored by Git and excluded from the Netlify build. After changing the code or site, rebuild and redistribute the offline copy; existing copies do not update automatically.
+Keep all seventeen files together with their generated names. Re-running `make local` replaces the generated folder, so edit the source files rather than this copy. The folder is ignored by Git and excluded from the Netlify build. After changing the code or site, rebuild and redistribute the offline copy; existing copies do not update automatically.
 
 ## Python dependency management
 
@@ -37,7 +37,7 @@ Netlify's [Python dependency installation](https://docs.netlify.com/build/config
 
 ## Access-code entry page
 
-Visitors enter the shared access code directly on the World Window page. Matching ignores case and spaces at either end. Successful entry is remembered for this browser tab's session; a new session asks again. If storage is unavailable, entry still works, but refreshing asks again.
+Visitors enter the shared access code directly on the World Window page. Matching ignores case and spaces at either end. Successful entry is remembered for this browser tab's session; a new session asks again. If storage is unavailable, entry still works, but refreshing asks again. The World Window is the landing page: an animated dot-globe drawn on a canvas by `world.js` (no images or libraries) beside the form, honouring reduced-motion preferences and pausing when the tab is hidden. After a successful entry the same globe appears on the presentation's first slide, and the presentation opens at slide 1.
 
 The code is stored nowhere in this repository or the published site. Entering it decrypts `speaker.enc.json`, sealed with AES-GCM under a key derived from the code with PBKDF2-SHA256 (300,000 iterations); a wrong code simply fails to decrypt. That decryption is the check that admits a visitor, so the file stays published even though no page displays its contents.
 
@@ -95,17 +95,17 @@ ffmpeg -i IN.m4v -map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf 23 -profil
 
 ## Netlify Drop
 
-Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the five scripts (`access.js`, `presentation.js`, `app.js`, `qr.js`, `quiz.js`), the sealed `speaker.enc.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, the phone films and their portrait versions, three QR videos and nine quiz clips. The source `.pptx` and `private/speaker.json` are not published. There is no server to deploy and no build command needed on Netlify. The package is approximately 219 MiB.
+Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the six scripts (`access.js`, `world.js`, `presentation.js`, `app.js`, `qr.js`, `quiz.js`), the sealed `speaker.enc.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, the phone films and their portrait versions, three QR videos and nine quiz clips. The source `.pptx` and `private/speaker.json` are not published. There is no server to deploy and no build command needed on Netlify. The package is approximately 219 MiB.
 
 Only an explicit list of public files is copied. Source scripts, tests, local memory and other hidden files are excluded. A missing required asset fails the build before replacing an existing dist folder. Rebuilding replaces generated dist contents, so edit the source files rather than dist.
 
 ## GitHub and automatic Netlify deploys
 
-Source repository: [glassmagic/checkthecaller](https://github.com/glassmagic/checkthecaller). The SSH remote is `git@github.com:glassmagic/checkthecaller.git`.
+Source repository: [glassmagic/checkthecaller](https://github.com/glassmagic/checkthecaller). The remote is `https://github.com/glassmagic/checkthecaller.git`.
 
 Production: [staysaferonline.co.uk](https://staysaferonline.co.uk), also served at [checkthecaller.netlify.app](https://checkthecaller.netlify.app). Manage the site in the [Netlify dashboard](https://app.netlify.com/projects/checkthecaller). It belongs to the same Netlify team as Playgraze (`adampowell-is`), with site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`.
 
-The workflow follows Playgraze: make changes on a feature branch, open a ready-for-review pull request, review its Netlify Deploy Preview, then merge on GitHub to publish. The user handles merges. The initial import seeded the empty repository's `main` branch; subsequent changes go through PRs.
+Changes are committed directly to `main` (no feature branches or pull requests since October 2026): make the change, run the checks, commit and push, and the push triggers the Netlify production build. The initial import seeded the empty repository's `main` branch.
 
 Netlify is connected directly to GitHub, so no GitHub Actions deployment workflow or deployment token in the repository is needed. Settings are stored in Netlify, as they are for Playgraze:
 
