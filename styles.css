@@ -991,9 +991,11 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 #quiz-begin:hover, #quiz-next:hover, #quiz-open-presentation:hover, #quiz-slide-link:hover { background: #ffe8b5; }
 @media (prefers-reduced-motion: no-preference) {
-  .entry-copy, .slide, .intro-heading, .quiz-panel { animation: arrive .34s ease-out; }
+  .entry-copy, .intro-heading, .quiz-panel { animation: arrive .34s ease-out; }
+  .slide { animation: reveal-slide .22s ease-out; }
   #deck-progress::-webkit-progress-value { transition: width .25s ease; }
 }
+@keyframes reveal-slide { from { opacity: .55; } }
 @keyframes arrive { from { opacity: .45; transform: translateY(5px); } }
 @media (max-width: 1080px) {
   .wide-label { display: none; }
@@ -1073,4 +1075,233 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 @media (max-width: 360px) {
   .deck-nav { gap: 4px; }
   #site-header button { padding-inline: 2px; }
+}
+
+/* Dense slides use the same heading and reading size, with less space spent
+   on decoration. All text remains visible, including with larger font settings. */
+@media (min-width: 651px) {
+  .slide { padding-inline: 3cqw; }
+  .slide:not(.slide-cover, .slide-closing) { padding-bottom: 2cqw; }
+  .slide:not(.slide-cover, .slide-closing) > h2, .slide > .eyebrow:first-child {
+    margin-inline: -3cqw;
+    padding-inline: 3cqw;
+  }
+  .slide > .eyebrow:first-child { padding-top: 1.7cqw; padding-bottom: .35rem; }
+  .slide:not(.slide-cover, .slide-closing) > h2 { padding-bottom: 1.7cqw; margin-bottom: 2cqw; }
+  .slide-welcome .stack { grid-auto-rows: 1fr; }
+  .slide-welcome .stack .card { padding-block: 2.4cqw; }
+  @media (min-width: 951px) { .photo-slide { grid-template-columns: 21% minmax(0, 1.25fr) minmax(0, 1fr); } }
+  .qr-slide { gap: 1.4cqw 2cqw; }
+  .qr-card { align-content: center; }
+  .qr-glyph svg { width: 12cqw; }
+  .qr-slide .never-list { gap: 1cqw; }
+  .qr-slide .card { padding: 1.15cqw 1.5cqw; }
+  .qr-slide .icon { width: 5cqw; height: 5cqw; }
+
+  .slide-scams .slide-body { gap: 1.25cqw; }
+  .scam-panels { gap: 1cqw 1.5cqw; }
+  .scam-panel-heading { margin-bottom: 0; gap: .7rem; }
+  .scam-badge { width: 5cqw; }
+  .scam-examples { gap: 1cqw; }
+  .scam-examples li { min-height: 44px; gap: .65rem; }
+  .slide-scams .card { padding: 1.35cqw 1.6cqw; }
+  .slide-scams .other-scams { padding: 1cqw 1.5cqw; }
+  #slide-14, #slide-15 { font-size: max(1rem, 1.6cqw); }
+  #slide-14 h2, #slide-15 h2 { font-size: max(30px, 3.3cqw); }
+  #slide-15 .scam-panels { grid-template-rows: auto; }
+  #slide-15 .scam-panel { display: block; }
+  #slide-15 .scam-panel-heading { margin-bottom: .45rem; }
+  #slide-15 .scam-examples { grid-template-rows: auto; gap: .45rem; }
+  #slide-15 li { display: block; min-height: 0; line-height: 1.16; }
+  #slide-15 .scam-example-icon { display: none; }
+  #slide-15 li:not([hidden]) ~ li { border-top: 1px solid #0b1c3626; padding-top: .4rem; }
+  #slide-15 .other-scams p { line-height: 1.2; }
+
+  .slide-closing { padding-block: 2cqw; }
+  .slide-closing h2 { margin-bottom: 1.6cqw; }
+  .slide-closing .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .slide .habit { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; padding: 1.5cqw; }
+  .slide .habit .icon { width: 4.5cqw; height: 4.5cqw; }
+  .habit strong { margin: 0; }
+  .habit p { grid-column: 1/-1; }
+  .slide-closing .eyebrow { margin-block: 1.4cqw 1cqw; }
+  .advice-list { gap: 1cqw 1.5cqw; }
+  .slide .closing-line { margin-top: 1.4cqw; border-top: 1px solid var(--keyline); padding-top: 1cqw; font-size: 1.4em; }
+  .closing-line::before { display: none; }
+  .closing-actions { margin-top: 1.2cqw; gap: .6rem; }
+  .closing-actions button { padding-inline: .8rem; }
+}
+/* The header, progress and controls reserve their own space. The remaining
+   height is shared by every page, with no clipping or nested scroll area. */
+.deck-stage { overflow: visible; }
+.deck-stage .slide { min-height: var(--frame, 56.25cqw); border-radius: inherit; }
+.deck-stage .slide:not(.slide-cover, .slide-closing) { background: #f5f9fc; }
+.slide > .eyebrow:first-child, .slide-welcome > h2 { border-radius: 18px 18px 0 0; }
+.deck-position { display: grid; text-align: center; line-height: 1.25; }
+#deck-part { color: var(--gold); font-size: 16px; }
+#deck-part:empty { display: none; }
+#deck-controls { grid-template-columns: 1fr auto 1fr; }
+#deck-controls > button { min-height: 54px; }
+#cover-world canvas { height: min(38cqw, calc(var(--frame, 65svh) - 150px)); }
+
+/* Only show wrappers and labels when they have content on this part. */
+.continued :is(.slide-body, .stack, .three-col, .two-col, .steps-flow, .detail-list,
+               .route, .never-list, .iceberg, .advice-list):not(:has(> :not([hidden]))),
+.continued .scam-panel:not(:has(li:not([hidden]))),
+.continued .scam-panels:not(:has(li:not([hidden]))),
+.continued .eyebrow:has(+ .advice-list):not(:has(+ .advice-list li:not([hidden]))) { display: none !important; }
+.continued .scam-panels, .continued .slide-body, .continued .iceberg {
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0;
+}
+.continued .scam-panel { display: block; grid-row: auto; }
+.continued .scam-panel-heading { margin-bottom: .5rem; }
+.continued .scam-examples { grid-template-rows: auto; }
+.continued .branch-card { min-height: 0; gap: .65rem; }
+.continued .branch-card .card-inner { min-height: 0; }
+.continued .route-join, .continued .split-tree, .continued .branch-card::before,
+.continued .branch-card::after, .continued .route li::after, .continued .route-end::before { display: none; }
+.continued .photo-slide > .card { grid-template-columns: 1fr; }
+.continued .photo-slide > .card p { grid-column: auto; }
+.continued .phone-screen { width: min(140px, 25svh); }
+.continued .qr-slide .qr-glyph svg { width: min(100px, 16svh); }
+.continued .two-col:has(> [hidden]) { grid-template-columns: 1fr; }
+.continued .trace { max-width: 32svh; }
+.continued .step + .step::before { display: none; }
+@media (max-width: 650px) {
+  #cover-world canvas { height: min(49vw, 25svh); }
+  .slide:not(.slide-cover, .slide-closing) > h2 { margin-bottom: 12px; padding: 0 14px 12px; font-size: 27px; }
+  .slide > .eyebrow:first-child, .slide.slide-welcome > h2 { padding: 13px 14px 6px; }
+  .slide:not(.slide-cover, .slide-closing) { padding-bottom: 12px; }
+  .slide .card, .slide-welcome .stack .card { padding: 12px; }
+  .slide .slide-body, .slide .stack, .slide .three-col, .slide .steps-flow, .slide .two-col, .slide .route { gap: 10px; }
+  .slide .card strong { font-size: 1.04em; }
+  .slide-welcome .stack .card { padding: 10px; gap: 8px; }
+  .slide-welcome .card .num { width: 34px; height: 34px; font-size: 18px; }
+  .slide .trace { max-width: none; }
+  .trace-you { width: 64px; height: 64px; }
+  .trace-ring li { flex-direction: row; text-align: left; }
+  .slide .trace-ring .icon { width: 34px; height: 34px; }
+  .slide .trace-ring .icon svg { width: 20px; height: 20px; }
+  .trace, .trace-ring { gap: 10px; }
+  .berg { min-height: 0; padding: 10px; width: 100%; }
+  .berg::before { clip-path: none; }
+  .route .card > div, .slide .never-list strong { grid-column: auto; }
+  .slide .route .icon, .slide .never-list .icon-plain, .slide .strip > .icon { display: none; }
+  .slide .step, .slide .response, .slide .habit { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 10px; }
+  .slide .step p, .slide .response p, .slide .habit p { grid-column: 1/-1; }
+  .slide .response .icon { display: none; }
+  .slide .step .icon, .slide .response .num, .slide .habit .icon { width: 38px; height: 38px; }
+  .slide .channel-list li { flex-direction: row; }
+  .slide .howto .row { margin-bottom: 10px; }
+  .taps, .slide .detail-list, .scam-examples { gap: 10px; }
+  .scam-panel-heading { margin-bottom: .6rem; }
+  .scam-badge { width: 42px; }
+  .scam-examples li { grid-template-columns: 34px 1fr; gap: 8px; min-height: 34px; }
+  .scam-example-icon { height: 34px; width: 34px; }
+  .scam-example-icon svg { width: 22px; height: 22px; }
+  #slide-15 li { display: block; }
+  #slide-15 .scam-example-icon { display: none; }
+  .advice-list { gap: 10px; }
+  .slide-closing .eyebrow, .slide .closing-line, .closing-actions { margin-top: 12px; }
+  .slide .closing-line { padding-top: 0; font-size: 1.16em; }
+  .closing-line::before { display: none; }
+  .closing-actions { gap: 10px; }
+  .closing-actions button { padding: 8px; }
+}
+@media (max-height: 700px) and (max-width: 650px) {
+  #cover-world canvas { height: 14svh; }
+  .slide:not(.slide-cover, .slide-closing) > h2 { font-size: 24px; }
+  .slide > .eyebrow:first-child { display: none; }
+  .slide:not(.slide-cover, .slide-closing) > h2 { border-radius: 14px 14px 0 0; padding-top: 10px; }
+  #slide-15 .scam-badge { display: none; }
+  #slide-15 .scam-panel-heading h3 { font-size: 20px; }
+}
+
+@media (max-width: 650px) and (max-height: 730px) {
+  .presentation .slide:not(.slide-cover) { padding-inline: 10px; padding-bottom: 8px; }
+  .slide > .eyebrow:first-child { margin-inline: -10px; }
+  .slide:not(.slide-cover, .slide-closing) > h2 { margin: 0 -10px 8px; padding: 8px 12px; }
+  .slide .card, .slide-welcome .stack .card { padding: 9px; }
+  .slide .branch-card { gap: 8px; }
+  .branch-card .row .icon, .photo-slide .card-centre .icon { display: none; }
+  .slide .card-inner { padding: 8px; }
+  .slide .card p { line-height: 1.2; }
+  #slide-15 .card { line-height: 1.12; }
+  #slide-15 .scam-panel-heading { margin-bottom: 5px; }
+  .slide .ring-pill { padding-block: 4px; }
+  .slide .ring-pill .icon { width: 30px; height: 30px; }
+  .slide-closing { padding-top: 12px; }
+  .slide-closing h2 { margin-bottom: .5rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #site-header { padding: 3px 8px; }
+  #site-header nav { padding: 0; }
+  #site-header button { flex-direction: row; font-size: 16px; min-height: 44px; padding: 4px; }
+  #site-header button svg { width: 18px; height: 18px; }
+  #deck-progress { height: 3px; margin-bottom: 4px; }
+  #deck-controls { padding: 3px 4px; }
+  #deck-controls > button, .slide-picker { min-height: 44px; padding-block: 4px; }
+  .deck-position { display: flex; gap: 10px; align-items: center; }
+  .presentation { padding-inline: 10px; }
+  .presentation .slide, .presentation .slide:not(.slide-cover) { padding: 0 12px 6px; font-size: 18px; }
+  .presentation .slide > .eyebrow:first-child { display: none; }
+  .slide:not(.slide-cover, .slide-closing) > h2, .slide-closing h2 {
+    padding: 6px 12px; margin: 0 -12px 6px; font-size: 23px; border-radius: 14px 14px 0 0;
+  }
+  .presentation .slide-cover { display: grid; grid-template-columns: 65% 35%; text-align: left; gap: 0; padding: 8px 14px; }
+  .slide-cover h2 { font-size: 28px; }
+  .cover-content { gap: 6px; }
+  .slide .cover-lead { font-size: 18px; }
+  .cover-byline::before { display: none; }
+  #cover-world { gap: 2px; }
+  #cover-world canvas { height: min(30svh, 140px); }
+  .presentation .slide .card { padding: 7px 10px; min-height: 0; gap: 6px; }
+  .presentation .slide :is(.slide-body,.stack,.steps-flow,.detail-list,.three-col,.two-col,.route,.taps,.advice-list) { gap: 6px; }
+  .presentation .slide .card p { margin: 0; line-height: 1.18; }
+  .slide .card .icon, .slide .card .num { width: 34px; height: 34px; }
+  .slide .card strong { font-size: 1.04em; }
+  .slide .trace { width: 100%; max-width: none; aspect-ratio: auto; display: grid; gap: 4px; margin: 0; }
+  .trace-lines, .trace-ring .icon, .detail-list li::before, .slide .detail-list .icon,
+  .slide .never-list .icon-plain, .slide .strip > .icon, .slide .scam-badge { display: none; }
+  .trace-you { width: 48px; height: 48px; position: static; transform: none; justify-self: center; font-size: 17px; }
+  .trace-ring { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+  .trace-ring li { position: static; transform: none; justify-content: center; align-items: center; text-align: center; flex-direction: row; }
+  .slide .berg-row { grid-template-columns: 35% 1fr; gap: 8px; padding: 4px; }
+  .slide .berg { width: auto; min-height: 0; margin: 0; padding: 4px; }
+  .slide .berg::before { clip-path: none; }
+  .slide .route-end { display: flex; }
+  .slide .scammer { width: 52px; }
+  .continued .phone-screen { width: 65px; border-width: 6px; }
+  .slide .phone-cam { width: 24px; height: 24px; }
+  .slide .ring-pill { padding: 2px 12px; }
+  .slide .ring-pill .icon { width: 24px; height: 24px; }
+  .branch-card .card-inner { min-height: 0; padding: 6px; }
+  .slide .strip > p { flex-basis: auto; }
+  .slide .strip .text-button { width: auto; }
+  .slide .howto .row { margin-bottom: 5px; }
+  .slide .taps li::before { width: 24px; height: 24px; }
+  .slide .qr-card { grid-template-columns: auto 1fr; text-align: left; align-items: center; }
+  .slide .qr-glyph { grid-row: span 2; }
+  .slide .qr-glyph svg { width: 70px; }
+  .slide .scam-panel-heading { margin-bottom: 4px; }
+  .slide .scam-panel-heading h3 { font-size: 19px; }
+  .slide .scam-panel-heading h3 span { display: inline; }
+  .slide .scam-examples { gap: 5px; }
+  .slide .scam-examples li { min-height: 0; line-height: 1.12; }
+  .slide .advice-list { grid-template-columns: 1fr 1fr; }
+  .slide .advice-list span { font-size: 16px; }
+  .slide .closing-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 0; gap: 4px; }
+  .slide .closing-actions button { min-height: 44px; padding: 4px; }
+  .slide .closing-line { margin: 0; padding: 0; font-size: 1.2em; }
+  .slide-closing .eyebrow { margin-block: 4px; }
+}
+
+@media (orientation: landscape) and (max-height: 350px) {
+  .presentation .slide:not(.slide-cover) { padding-inline: 10px; }
+  .slide:not(.slide-cover, .slide-closing) > h2, .slide-closing h2 { font-size: 21px; padding: 4px 8px; margin-inline: -10px; }
+  .slide .ring-pill .icon { display: none; }
+  .slide .ring-pill { padding-block: 0; line-height: 1.15; }
+  .slide .branch-card .row .icon { display: none; }
+  .slide .branch-card .card-inner { padding: 3px; }
+  .presentation .slide .branch-card { padding-block: 4px; gap: 3px; }
 }

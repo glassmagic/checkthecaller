@@ -1,4 +1,4 @@
-/* Page-by-page navigation for the presentation. Pages are plain HTML; nothing else downloads. */
+/* Page-by-page navigation. The 16 slide addresses stay the same on every device. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -12,7 +12,59 @@
     jump.append(option);
   });
   jump.addEventListener('change', () => goTo(jump.selectedIndex));
+
+  // Keep each card, example or link intact. A panel heading repeats when its
+  // examples continue on another screen. Never copy interactive elements.
+  const blocks = [
+    '.slide-welcome a', '.trace', '.trace + .stack > *', '.berg-row', '.iceberg + .stack > *',
+    '.route li', '.route-end', '.phone-mock', '.detail-list li', '.photo-slide > .card',
+    '.branch-card', '.response', '.strip', '.step', '.howto', '.qr-card', '.never-list li',
+    '.scam-examples li', '.other-scams', '.habit', '.advice-list li', '.closing-line', '.closing-actions',
+  ].join(', ');
   let current = -1;
+  let part = 0;
+  let parts = [0];
+  let items = [];
+  let backwards = false;
+
+  function displayPart() {
+    const end = parts[part + 1] ?? items.length;
+    items.forEach((item, index) => { item.hidden = index < parts[part] || index >= end; });
+    $('deck-back').disabled = current === 0 && part === 0;
+    $('deck-next').hidden = current === total - 1 && part === parts.length - 1;
+    $('deck-count').textContent = `${current + 1} of ${total}`;
+    $('deck-part').textContent = parts.length > 1 ? `Screen ${part + 1}/${parts.length}` : '';
+  }
+
+  function layout() {
+    if (current < 0 || !stage.clientWidth) return;
+    const page = pages[current];
+    const room = Math.floor(window.innerHeight - $('site-header').offsetHeight -
+      $('deck-controls').offsetHeight - $('deck-progress').offsetHeight -
+      parseFloat(window.getComputedStyle($('deck-progress')).marginBottom));
+    stage.style.setProperty('--frame', Math.max(0, room) + 'px');
+    const anchor = parts[part];
+    parts = [0];
+    page.classList.remove('continued');
+    items.forEach(item => { item.hidden = false; });
+    if (page.offsetHeight > room && items.length > 1) {
+      page.classList.add('continued');
+      items.forEach(item => { item.hidden = true; });
+      // Measure the real layout after line wrapping. At extreme zoom a single
+      // oversize item may grow naturally instead of being cropped.
+      let first = 0;
+      items.forEach((item, index) => {
+        item.hidden = false;
+        if (index > first && page.offsetHeight > room) {
+          for (let i = first; i < index; i++) items[i].hidden = true;
+          first = index;
+          parts.push(first);
+        }
+      });
+    }
+    part = parts.findLastIndex(start => start <= anchor);
+    displayPart();
+  }
 
   const fromHash = () => {
     const match = /^#slide-(\d+)$/.exec(window.location.hash);
@@ -24,32 +76,58 @@
     jump.selectedIndex = index;
     $('deck-progress').value = index + 1;
     pages.forEach((page, position) => { page.hidden = position !== index; });
-    $('deck-back').disabled = index === 0;
-    $('deck-next').hidden = index === total - 1;
-    $('deck-count').textContent = `${index + 1} of ${total}`;
+    items = Array.from(pages[index].querySelectorAll(blocks));
+    parts = [0];
+    part = 0;
+    displayPart();
+    layout();
+    if (backwards) {
+      part = parts.length - 1;
+      backwards = false;
+      displayPart();
+    }
     stage.scrollTop = 0;
     pages[index].querySelector('h2').focus({ preventScroll: true });
   }
-  function goTo(index) {
+  function goTo(index, last = false) {
     const target = Math.max(0, Math.min(total - 1, index));
-    const hash = `#slide-${target + 1}`;
-    if (window.location.hash === hash) show(target);
-    else window.location.hash = hash;
+    if (target === current) {
+      part = last ? parts.length - 1 : 0;
+      displayPart();
+      return;
+    }
+    backwards = last;
+    window.location.hash = '#slide-' + (target + 1);
   }
-
+  function move(delta) {
+    if (part + delta >= 0 && part + delta < parts.length) {
+      part += delta;
+      displayPart();
+      pages[current].querySelector('h2').focus({ preventScroll: true });
+    } else if (current + delta >= 0 && current + delta < total) {
+      goTo(current + delta, delta < 0);
+    }
+  }
   window.addEventListener('hashchange', () => {
     const index = fromHash();
     if (index !== null) show(index);
   });
-  $('deck-back').addEventListener('click', () => goTo(current - 1));
-  $('deck-next').addEventListener('click', () => goTo(current + 1));
+  $('deck-back').addEventListener('click', () => move(-1));
+  $('deck-next').addEventListener('click', () => move(1));
   document.addEventListener('keydown', event => {
     if ($('presentation').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName)) return;
-    const targets = { ArrowRight: current + 1, PageDown: current + 1, ArrowLeft: current - 1, PageUp: current - 1, Home: 0, End: total - 1 };
-    if (!(event.key in targets)) return;
+    if (['ArrowRight', 'PageDown'].includes(event.key)) move(1);
+    else if (['ArrowLeft', 'PageUp'].includes(event.key)) move(-1);
+    else if (event.key === 'Home') goTo(0);
+    else if (event.key === 'End') goTo(total - 1, true);
+    else return;
     event.preventDefault();
-    goTo(targets[event.key]);
   });
   show(fromHash() ?? 0);
+  // The initial script can run while access.js still has the deck hidden.
+  const observer = new ResizeObserver(layout);
+  for (const element of [stage, $('site-header'), $('deck-controls')]) observer.observe(element);
+  window.addEventListener('resize', layout);
+  document.fonts.addEventListener('loadingdone', layout);
 })();

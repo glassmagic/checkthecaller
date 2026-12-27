@@ -9,22 +9,27 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'presentation.js'), 'utf8');
 const PAGE_IDS = [...html.matchAll(/<article class="slide[^"]*" id="(slide-\d+)"/g)].map(match => match[1]);
 
-function setup({ hash = '' } = {}) {
+function setup({ hash = '', room = 600, blocks = {} } = {}) {
   const listeners = {};
   let focused;
   const pages = PAGE_IDS.map(id => ({
     id, hidden: id !== 'slide-1',
     heading: { textContent: id, focus(options) { assert.equal(options.preventScroll, true); focused = id; } },
+    classList: { add() {}, remove() {} },
+    get offsetHeight() { return this.querySelectorAll().reduce((height, item) => height + (item.hidden ? 0 : item.height), 0); },
+    querySelectorAll() { return blocks[id] || []; },
     querySelector(selector) { assert.equal(selector, 'h2'); return this.heading; },
   }));
-  const stage = { scrollTop: 40, querySelectorAll(selector) { assert.equal(selector, '.slide'); return pages; } };
+  const stage = { scrollTop: 40, clientWidth: 960, style: { setProperty(name, value) { this[name] = value; } }, querySelectorAll(selector) { assert.equal(selector, '.slide'); return pages; } };
   const elements = {
     'deck-stage': stage,
     'deck-jump': { options: [], handlers: {}, append(option) { this.options.push(option); }, addEventListener(event, fn) { this.handlers[event] = fn; } },
-    'deck-progress': { value: 1 },
+    'deck-progress': { value: 1, offsetHeight: 5 },
     'deck-back': { disabled: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-next': { hidden: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-count': { textContent: '' },
+    'deck-part': { textContent: '' },
+    'deck-controls': { offsetHeight: 65 }, 'site-header': { offsetHeight: 80 },
     presentation: { hidden: false },
   };
   const location = {
@@ -38,8 +43,10 @@ function setup({ hash = '' } = {}) {
     },
   };
   vm.runInNewContext(script, {
-    window: { location, addEventListener(event, fn) { (listeners[event] ??= []).push(fn); } },
+    ResizeObserver: class { observe() {} },
+    window: { location, innerHeight: room + 160, getComputedStyle() { return { marginBottom: "10px" }; }, addEventListener(event, fn) { (listeners[event] ??= []).push(fn); } },
     document: {
+      fonts: { addEventListener() {} },
       createElement(tag) { assert.equal(tag, 'option'); return {}; },
       getElementById(id) { assert.ok(id in elements, `Missing element: ${id}`); return elements[id]; },
       addEventListener(event, fn) { (listeners[event] ??= []).push(fn); },
@@ -51,7 +58,7 @@ function setup({ hash = '' } = {}) {
     for (const fn of listeners.keydown) fn(event);
     return event;
   };
-  return { $: id => elements[id], pages, stage, shown, key, location, focused: () => focused };
+  return { $: id => elements[id], pages, stage, shown, key, location, focused: () => focused, resize: () => listeners.resize[0]() };
 }
 
 test('sixteen pages, starting on the first', () => {
@@ -154,4 +161,35 @@ test('the slide list and progress follow jumps and keyboard navigation', () => {
   key('ArrowRight');
   assert.equal(jump.selectedIndex, 12);
   assert.equal($('deck-progress').value, 13);
+});
+
+test('Back and Next step through whole blocks before changing slides', () => {
+  const items = [180, 205, 300].map(height => ({ height }));
+  const { $, key, stage, location, resize } = setup({ room: 400, hash: '#slide-8', blocks: { 'slide-8': items } });
+  assert.equal(stage.style['--frame'], '400px');
+  assert.deepEqual(items.map(item => item.hidden), [false, false, true]);
+  assert.equal($('deck-part').textContent, 'Screen 1/2');
+  $('deck-next').handlers.click();
+  assert.equal(location.hash, '#slide-8');
+  assert.deepEqual(items.map(item => item.hidden), [true, true, false]);
+  key('ArrowRight');
+  assert.equal(location.hash, '#slide-9');
+  assert.equal($('deck-part').textContent, '');
+  $('deck-back').handlers.click();
+  assert.equal(location.hash, '#slide-8');
+  assert.equal($('deck-part').textContent, 'Screen 2/2');
+  items[0].height = 300;
+  resize();
+  assert.equal($('deck-part').textContent, 'Screen 3/3');
+  key('ArrowLeft');
+  assert.deepEqual(items.map(item => item.hidden), [true, false, true]);
+});
+
+test('the last slide keeps Next until the last screen, and arrow keys stop there', () => {
+  const { $, key } = setup({ hash: '#slide-16', blocks: { 'slide-16': [{ height: 400 }, { height: 300 }] } });
+  assert.equal($('deck-next').hidden, false);
+  key('ArrowRight');
+  assert.equal($('deck-next').hidden, true);
+  key('ArrowRight');
+  assert.equal($('deck-part').textContent, 'Screen 2/2');
 });

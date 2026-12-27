@@ -501,10 +501,10 @@
       </article>
 
     </div>
-    <nav class="deck-nav" aria-label="Presentation pages">
+    <nav id="deck-controls" class="deck-nav" aria-label="Presentation pages">
       <button class="text-button" id="deck-back" type="button"><span aria-hidden="true">←</span> Back</button>
       <div class="slide-picker">
-        <span id="deck-count" aria-live="polite">1 of 16</span>
+        <span class="deck-position" aria-live="polite"><span id="deck-count">1 of 16</span><span id="deck-part"></span></span>
         <svg aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
         <select id="deck-jump" aria-label="Go to slide"></select>
       </div>
