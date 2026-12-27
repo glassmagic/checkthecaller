@@ -43,15 +43,17 @@
       : 'No videos selected';
   }
 
-  function showScreen(screen, heading, progress) {
+  function showScreen(screen, heading = '', progress = '') {
     stopAll();
     pauseOthers();
-    $('quiz-intro').hidden = $('quiz-preview').hidden = screen !== 'intro';
+    $('quiz-intro').hidden = screen !== 'intro';
+    $('quiz-status').hidden = $('quiz-panel').hidden = screen === 'intro';
     $('quiz-round').hidden = $('quiz-meter').hidden = screen !== 'round';
     $('quiz-result').hidden = screen !== 'result';
     $('quiz-progress').textContent = progress;
     title.textContent = heading;
-    title.focus({ preventScroll: true });
+    const focusTarget = screen === 'intro' ? $('quiz-intro-title') : title;
+    focusTarget.focus({ preventScroll: true });
   }
 
   function pauseOthers(active) {
@@ -196,7 +198,7 @@
   }
 
   function intro() {
-    showScreen('intro', 'Can you spot AI?', 'Video quiz');
+    showScreen('intro');
     clips.replaceChildren();
   }
 
@@ -240,8 +242,5 @@
     for (const answer of answers) answer.clear();
     showRound(0);
   });
-  // One still per round introduces the subjects without loading any videos.
-  $('quiz-preview').append(thumbnail(rounds[0].clips[0][1]), thumbnail(rounds[1].clips[2][1]),
-    thumbnail(rounds[2].clips[1][1]));
   intro();
 })();

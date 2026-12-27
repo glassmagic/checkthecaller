@@ -16,7 +16,7 @@ before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
 const IDS = ['start-screen', 'qr-start-screen', 'video-stage', 'qr-stage', 'access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'site-header', 'section-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-open-presentation', 'film-skip-link', 'start',
-  'open-quiz', 'quiz-experience', 'quiz-title', 'quiz-open-presentation', 'quiz-slide-link',
+  'open-quiz', 'quiz-experience', 'quiz-intro', 'quiz-intro-title', 'quiz-title', 'quiz-open-presentation', 'quiz-slide-link',
   'open-qr', 'qr-experience', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link'];
 const HIDDEN = ['site-header', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'section-error'];
 // Unlocking awaits WebCrypto PBKDF2, which runs off the event loop, so allow real
@@ -138,7 +138,8 @@ test('the quiz loads on demand, pauses on exit and reuses its script', async () 
   assert.equal(scripts[0].src, 'quiz.js');
   scripts[0].onload();
   assert.deepEqual(visible(), ['quiz-experience']);
-  assert.equal(focused(), 'quiz-title');
+  assert.equal(focused(), 'quiz-intro-title');
+  $('quiz-intro').hidden = true;
   videos[2].paused = false;
   click('open-presentation');
   assert.equal(scripts[1].src, 'presentation.js');
@@ -146,6 +147,7 @@ test('the quiz loads on demand, pauses on exit and reuses its script', async () 
   assert.deepEqual(visible(), ['presentation']);
   assert.equal(videos[2].paused, true);
   click('open-quiz');
+  assert.equal(focused(), 'quiz-title');
   assert.equal(scripts.length, 2);
 });
 

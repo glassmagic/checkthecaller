@@ -27,13 +27,42 @@
   let items = [];
   let backwards = false;
 
+  function showRange(start, end) {
+    items.forEach((item, index) => { item.hidden = index < start || index >= end; });
+  }
+
   function displayPart() {
-    const end = parts[part + 1] ?? items.length;
-    items.forEach((item, index) => { item.hidden = index < parts[part] || index >= end; });
+    showRange(parts[part], parts[part + 1] ?? items.length);
     $('deck-back').disabled = current === 0 && part === 0;
     $('deck-next').hidden = current === total - 1 && part === parts.length - 1;
     $('deck-count').textContent = `${current + 1} of ${total}`;
     $('deck-part').textContent = parts.length > 1 ? `Screen ${part + 1}/${parts.length}` : '';
+  }
+
+  // A full first screen can leave a lone example or link on the next one.
+  // Move whole items forward only if both screens fit and are better balanced.
+  function balanceParts(page, room) {
+    for (let i = parts.length - 1; i > 0; i--) {
+      const start = parts[i - 1];
+      const end = parts[i + 1] ?? items.length;
+      let best = Infinity;
+      for (let split = parts[i]; split > start; split--) {
+        showRange(split, end);
+        const right = page.offsetHeight;
+        if (right > room) break;
+        showRange(start, split);
+        const left = page.offsetHeight;
+        if (left > room) continue;
+        // Prefer a break between groups, e.g. the two phone security panels.
+        const sameGroup = items[split - 1].parentElement === items[split].parentElement;
+        const cost = Math.abs(left - right) + (sameGroup ? room * .15 : 0);
+        if (cost < best) {
+          parts[i] = split;
+          best = cost;
+        }
+        if (right >= left) break;
+      }
+    }
   }
 
   function layout() {
@@ -49,6 +78,7 @@
     items.forEach(item => { item.hidden = false; });
     if (page.offsetHeight > room && items.length > 1) {
       page.classList.add('continued');
+      page.classList.add('measuring');
       items.forEach(item => { item.hidden = true; });
       // Measure the real layout after line wrapping. At extreme zoom a single
       // oversize item may grow naturally instead of being cropped.
@@ -61,6 +91,8 @@
           parts.push(first);
         }
       });
+      balanceParts(page, room);
+      page.classList.remove('measuring');
     }
     part = parts.findLastIndex(start => start <= anchor);
     displayPart();

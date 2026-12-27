@@ -185,6 +185,15 @@ test('Back and Next step through whole blocks before changing slides', () => {
   assert.deepEqual(items.map(item => item.hidden), [true, false, true]);
 });
 
+test('a short last screen shares the preceding examples when both groups fit', () => {
+  const items = [130, 130, 130, 90].map(height => ({ height }));
+  const { $, key } = setup({ room: 400, hash: '#slide-12', blocks: { 'slide-12': items } });
+  assert.equal($('deck-part').textContent, 'Screen 1/2');
+  assert.deepEqual(items.map(item => item.hidden), [false, false, true, true]);
+  key('ArrowRight');
+  assert.deepEqual(items.map(item => item.hidden), [true, true, false, false]);
+});
+
 test('the last slide keeps Next until the last screen, and arrow keys stop there', () => {
   const { $, key } = setup({ hash: '#slide-16', blocks: { 'slide-16': [{ height: 400 }, { height: 300 }] } });
   assert.equal($('deck-next').hidden, false);

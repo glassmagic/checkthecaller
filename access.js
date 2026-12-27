@@ -104,7 +104,8 @@
     const focus = {
       film: $('start-screen').hidden ? 'video-stage' : 'start',
       qr: $('qr-start-screen').hidden ? 'qr-stage' : 'qr-start',
-      quiz: 'quiz-title', presentation: 'deck-stage',
+      quiz: $('quiz-intro').hidden ? 'quiz-title' : 'quiz-intro-title',
+      presentation: 'deck-stage',
     };
     $(focus[section]).focus({ preventScroll: true });
   }

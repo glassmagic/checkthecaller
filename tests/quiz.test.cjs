@@ -139,15 +139,21 @@ test('answers survive navigation, edits count once and replay clears every round
 test('a guide introduces the quiz without video players and Back preserves choices', () => {
   const { $, cards, click, tick } = setup({ begin: false });
   assert.equal($('quiz-intro').hidden, false);
+  assert.equal($('quiz-status').hidden, true);
+  assert.equal($('quiz-panel').hidden, true);
   assert.equal($('quiz-result').hidden, true);
   assert.equal(cards('video').length, 0);
   click('begin');
+  assert.equal($('quiz-status').hidden, false);
+  assert.equal($('quiz-panel').hidden, false);
   assert.equal($('quiz-progress').textContent, 'Round 1 of 3');
   tick(2);
   tick(0);
   assert.equal($('quiz-selection').textContent, 'You chose A and C');
   click('back');
   assert.equal($('quiz-intro').hidden, false);
+  assert.equal($('quiz-status').hidden, true);
+  assert.equal($('quiz-panel').hidden, true);
   click('begin');
   assert.deepEqual(cards('input').map(input => input.checked), [true, false, true]);
   click('play-all');

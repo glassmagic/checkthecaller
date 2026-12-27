@@ -4,7 +4,6 @@
   let host = document.getElementById('access-page');
   const cover = document.getElementById('cover-world');
   const canvas = document.getElementById('world-canvas');
-  const toggle = document.getElementById('motion-toggle');
   const c = canvas.getContext('2d');
   if (!c) return;
   const { sin, cos, PI, min, sqrt } = Math,
@@ -232,7 +231,6 @@
   let lastFrame = 0,
     request;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduced.matches;
   function draw() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -262,13 +260,10 @@
     cancelAnimationFrame(request);
     if (host.hidden || document.hidden || !canvas.clientWidth) return;
     draw();
-    if (!paused) request = requestAnimationFrame(frame);
-    toggle.textContent = paused ? 'Play motion' : 'Pause motion';
-    toggle.classList.toggle('paused', paused);
-    toggle.hidden = false;
+    if (!reduced.matches) request = requestAnimationFrame(frame);
   }
   host.addEventListener('pointermove', (event) => {
-    if (paused || event.pointerType !== 'mouse') return;
+    if (reduced.matches || event.pointerType !== 'mouse') return;
     const bounds = host.getBoundingClientRect();
     targetX = (2 * (event.clientX - bounds.left)) / bounds.width - 1;
     targetY = (2 * (event.clientY - bounds.top)) / bounds.height - 1;
@@ -276,19 +271,12 @@
   host.addEventListener('pointerleave', () => {
     targetX = targetY = 0;
   });
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    update();
-  });
-  reduced.addEventListener('change', () => {
-    paused = reduced.matches;
-    update();
-  });
+  reduced.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);
   const observer = new MutationObserver(() => {
     if (!host.hidden) return;
     observer.disconnect();
-    cover.append(canvas, toggle);
+    cover.append(canvas);
     host = cover;
     targetX = targetY = 0;
     update();

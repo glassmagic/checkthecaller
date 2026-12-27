@@ -73,7 +73,6 @@
   <main id="access-page" aria-labelledby="access-title">
     <header class="world-bar">
       <span class="world-brand"><svg aria-hidden="true"><use href="#i-world"/></svg>staysaferonline.co.uk</span>
-      <button id="motion-toggle" type="button" hidden>Pause motion</button>
     </header>
     <div class="entry-content">
       <canvas id="world-canvas" aria-hidden="true"></canvas>
@@ -105,25 +104,29 @@
     <p class="access-error" id="section-error" role="alert" hidden></p>
   </header>
 
-  <main id="quiz-experience" hidden aria-labelledby="quiz-title">
-    <div class="section-bar">
+  <main id="quiz-experience" class="film-view" hidden aria-label="AI video quiz">
+    <section class="film-intro" id="quiz-intro" aria-labelledby="quiz-intro-title">
+      <div class="film-intro-copy">
+        <h1 id="quiz-intro-title" tabindex="-1">Can you spot AI?</h1>
+        <p>Which of these videos were made with artificial intelligence (AI)?</p>
+        <ol class="quiz-steps">
+          <li><span class="num num-teal" aria-hidden="true">1</span><div>Choose <b>Play all</b> to watch three clips in order.</div></li>
+          <li><span class="num num-purple" aria-hidden="true">2</span><div>Tick any you think are AI. You can leave them all blank.</div></li>
+          <li><span class="num num-yellow" aria-hidden="true">3</span><div>After three rounds, see your score out of nine.</div></li>
+        </ol>
+        <button class="primary-button film-start" id="quiz-begin" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start quiz</button>
+      </div>
+      <img class="film-still" src="assets/quiz/man-a.jpg" alt="">
+    </section>
+
+    <div class="section-bar" id="quiz-status" hidden>
       <div class="quiz-progress">
-        <strong id="quiz-progress">Video quiz</strong>
+        <strong id="quiz-progress"></strong>
         <span id="quiz-meter" aria-hidden="true" hidden><i></i><i></i><i></i></span>
       </div>
     </div>
-    <div class="quiz-panel">
-      <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress">Can you spot AI?</h1>
-      <div id="quiz-intro">
-        <p>Which videos did artificial intelligence (AI) create?</p>
-        <ol class="quiz-steps">
-          <li><span class="num num-teal" aria-hidden="true">1</span><div><strong>Watch the clips.</strong> <b>Play all</b> shows A, B and C in order. Replay any clip you like.</div></li>
-          <li><span class="num num-purple" aria-hidden="true">2</span><div><strong>Pick the AI videos.</strong> Tick any you think are AI, or leave all the boxes blank.</div></li>
-          <li><span class="num num-yellow" aria-hidden="true">3</span><div><strong>See how you did.</strong> After three rounds, get your score out of nine.</div></li>
-        </ol>
-        <button type="button" class="primary-button" id="quiz-begin">Start round 1 <span aria-hidden="true">→</span></button>
-      </div>
-      <div id="quiz-preview" aria-hidden="true"></div>
+    <div class="quiz-panel" id="quiz-panel" hidden>
+      <h1 id="quiz-title" tabindex="-1" aria-describedby="quiz-progress"></h1>
       <div id="quiz-round" hidden>
         <div class="quiz-instructions">
           <button id="quiz-play-all" type="button" aria-controls="quiz-clips">Play all</button>

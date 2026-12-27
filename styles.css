@@ -720,7 +720,8 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 
 /* Video quiz. Each desktop column pairs the clip with its own answer. */
-#quiz-experience { max-width: 1040px; padding-block: 10px; }
+#quiz-experience:has(#quiz-intro[hidden]) { max-width: 1040px; padding-block: 0 10px; }
+#quiz-intro .film-still { object-position: center 28%; contain: size; }
 #quiz-experience .section-bar { color: white; }
 .quiz-progress { display: flex; gap: .7rem; align-items: center; }
 #quiz-meter { display: flex; gap: 5px; }
@@ -728,25 +729,8 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #quiz-meter i:first-child, #quiz-meter[data-round="2"] i:nth-child(2), #quiz-meter[data-round="3"] i { background: var(--yellow); }
 .quiz-panel { margin: auto; padding: 1rem; border-radius: 20px; background: white; text-align: center; box-shadow: 0 24px 70px #03302e55; }
 .quiz-panel h1 { font-size: clamp(1.45rem, 3vw, 2rem); }
-/* The opening guide uses a still from each round. */
-.quiz-panel:has(#quiz-intro:not([hidden])) {
-  display: grid; grid-template-columns: 58% 42%; grid-template-rows: auto 1fr;
-  text-align: left; overflow: hidden; padding: 0;
-}
-.quiz-panel:has(#quiz-intro:not([hidden])) h1 { color: var(--navy); margin: 2rem 2rem .6rem; font-size: clamp(2rem, 4vw, 2.9rem); }
-#quiz-intro { padding: 0 2rem 2rem; }
-#quiz-intro > p { font-size: 1.15rem; line-height: 1.4; }
 .quiz-steps { list-style: none; padding: 0; display: grid; gap: 1rem; margin: 1.4rem 0; line-height: 1.45; }
 .quiz-steps li { display: flex; align-items: flex-start; gap: .8rem; }
-.quiz-steps strong { display: block; font-size: 1.12rem; }
-#quiz-preview { grid-area: 1 / 2 / 3 / 3; position: relative; overflow: hidden; background: var(--glass); }
-#quiz-preview::before, #quiz-preview::after { content: ''; position: absolute; border-radius: 50%; width: 65%; aspect-ratio: 1; }
-#quiz-preview::before { background: var(--yellow); top: -10%; right: -12%; }
-#quiz-preview::after { background: var(--teal); bottom: -8%; left: -20%; }
-#quiz-preview img { z-index: 1; position: absolute; width: 51%; height: 46%; object-fit: cover; border: 5px solid #e3f7ffda; border-radius: 14px; box-shadow: 0 9px 24px #25133633; }
-#quiz-preview img:first-child { left: 8%; top: 7%; transform: rotate(-7deg); }
-#quiz-preview img:nth-child(2) { right: 6%; top: 25%; transform: rotate(7deg); }
-#quiz-preview img:last-child { left: 12%; bottom: 6%; height: 37%; transform: rotate(-4deg); object-position: center 65%; }
 
 .quiz-instructions { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: .5rem auto .8rem; }
 .quiz-instructions p { width: 19rem; line-height: 1.35; text-align: left; }
@@ -796,7 +780,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 
 /* On phones, keep all three choices in view under a single large picture. */
 @media (max-width: 760px) {
-  #quiz-experience { padding: 8px; }
+  #quiz-experience:has(#quiz-intro[hidden]) { padding: 0 8px 8px; }
   #quiz-experience .section-bar { gap: 6px; padding: 0 0 8px; }
   .quiz-panel { padding: 14px 10px; border-radius: 14px; }
   .quiz-instructions { margin: .4rem auto .7rem; gap: .55rem; max-width: 26rem; }
@@ -812,14 +796,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .quiz-clip input { width: 20px; height: 20px; }
   .quiz-actions { margin-top: .65rem; }
   .quiz-actions .primary-button { min-width: 0; }
-  .quiz-panel:has(#quiz-intro:not([hidden])) { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding: 1rem; }
-  .quiz-panel:has(#quiz-intro:not([hidden])) h1 { margin: 0 0 .5rem; }
-  #quiz-intro { padding: 0; }
-  #quiz-intro > p { font-size: 1.05rem; }
-  #quiz-preview { grid-area: 2 / 1; display: flex; gap: 6px; background: white; margin: .25rem 0 .8rem; }
-  #quiz-preview::before, #quiz-preview::after { display: none; }
-  #quiz-preview img:nth-child(n) { position: static; transform: none; border: 0; box-shadow: none; border-radius: 8px; width: 0; flex: 1; height: clamp(84px, 13svh, 148px); }
-  #quiz-preview img:first-child { object-position: center 26%; }
   .quiz-steps { margin: 1rem 0; gap: .9rem; }
   .quiz-steps li { gap: .6rem; }
   .quiz-steps .num { width: 34px; height: 34px; }
@@ -842,8 +818,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 @media (max-width: 760px) and (max-height: 700px) {
   .quiz-panel { padding-block: 8px; }
-  #quiz-preview { display: none; }
-  .quiz-panel:has(#quiz-intro:not([hidden])) { padding: .7rem; }
   .quiz-steps { margin: .7rem 0; gap: .6rem; }
   .quiz-actions .primary-button { padding-inline: .75rem; }
   .quiz-instructions { margin: 4px auto 6px; }
@@ -853,7 +827,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 
 /* World Window, from code entry through the last slide. */
-.world-bar, .world-brand, #motion-toggle, #site-header nav, #site-header button {
+.world-bar, .world-brand, #site-header nav, #site-header button {
   display: flex; align-items: center; gap: .55em; color: white;
 }
 .world-bar { justify-content: space-between; }
@@ -866,13 +840,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 .entry-content { display: grid; grid-template-columns: 49% 46%; gap: 5%; align-items: center; flex: 1; padding-block: 2rem; }
 .entry-copy { display: grid; gap: 1rem; max-width: 540px; }
 #world-canvas { display: block; width: 100%; height: min(72svh, 620px); pointer-events: none; }
-#motion-toggle {
-  border: 1px solid var(--keyline); background: #0b1c3666; border-radius: 30px;
-  min-height: 44px; padding: .5em 1em;
-}
-#motion-toggle:hover { background: #ffffff20; }
-#motion-toggle::before { content: ''; border-inline: .22em solid; height: .8em; width: .26em; }
-#motion-toggle.paused::before { border: solid transparent; border-width: .42em 0 .42em .7em; border-left-color: currentColor; width: 0; height: 0; }
 #access-title { font-size: clamp(52px, 7vw, 96px); letter-spacing: -.055em; line-height: .99; }
 #access-title span { display: block; }
 .entry-copy > p { font-size: clamp(21px, 2vw, 29px); line-height: 1.36; text-wrap: balance; }
@@ -885,7 +852,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #access-code[aria-invalid="true"] { border-color: #eb5542; }
 .access-error { grid-column: 1/-1; color: #ffcebd; font-weight: bold; }
 .entry-copy .access-support { color: #d3e5f0; font-size: 1rem; }
-#access-page :focus-visible, #site-header :focus-visible, #motion-toggle:focus-visible { outline-color: var(--gold); }
+#access-page :focus-visible, #site-header :focus-visible { outline-color: var(--gold); }
 
 /* Keep the section links in reach on long slides. Leave the films unobstructed. */
 @media (min-height: 640px) {
@@ -907,7 +874,7 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 #open-qr svg { stroke: none; fill: currentColor; }
 #section-error { text-align: center; margin-top: 1rem; }
 
-.presentation { padding-block: 0; max-width: min(1232px, max(1000px, calc(177.78svh - 272px))); }
+.presentation { padding-block: 0; max-width: clamp(1260px, 170svh, 1660px); }
 #deck-progress {
   display: block; appearance: none; color: var(--gold); background: #ffffff35;
   border: 0; border-radius: 8px; height: 5px; width: 100%; overflow: hidden; margin-bottom: 10px;
@@ -934,9 +901,8 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 .slide .cover-lead { font-size: 1.25em; color: #e0edf9; text-wrap: balance; }
 .cover-byline { color: #cde1f0; }
 .cover-byline::before { content: ''; display: block; width: 4rem; border-top: 3px solid var(--gold); margin-bottom: .85rem; }
-#cover-world { display: grid; justify-items: center; gap: .6rem; }
+#cover-world { display: grid; justify-items: center; }
 #cover-world canvas { height: 38cqw; }
-#cover-world button { font: 16px Arial, sans-serif; }
 .deck-nav {
   position: sticky; bottom: 0; z-index: 3;
   padding: 10px 10px max(10px, env(safe-area-inset-bottom));
@@ -951,7 +917,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 .slide-picker select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font: inherit; }
 #deck-count::before { content: 'Slide '; }
 #quiz-experience .section-bar { justify-content: center; color: var(--gold); }
-#quiz-experience { padding-top: 0; }
 #quiz-begin, #quiz-next, #quiz-open-presentation, #quiz-slide-link, .primary-button.film-start {
   background: var(--gold); color: var(--navy); border-color: #edbc60;
 }
@@ -977,7 +942,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 @media (max-width: 700px) {
   #access-page { max-width: 520px; padding: 10px 5vw 18px; }
   .world-brand { font-size: clamp(14px, 4.1vw, 21px); gap: .35em; }
-  #motion-toggle { font-size: clamp(14px, 3.8vw, 17px); padding: .45em .7em; }
   .entry-content { display: flex; flex-direction: column; gap: .7rem; padding: .5rem 0; justify-content: center; }
   #world-canvas { height: clamp(120px, 30svh, 325px); }
   .entry-copy { gap: .8rem; text-align: center; }
@@ -1014,7 +978,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .cover-byline::before { margin: 0 auto .5rem; }
   #cover-world { width: 100%; }
   #cover-world canvas { height: min(49vw, 26svh); }
-  #cover-world button { font-size: 15px; }
 }
 @media (max-height: 685px) and (max-width: 700px) {
   #world-canvas { height: 21svh; }
@@ -1043,26 +1006,18 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   #site-header button { padding-inline: 2px; }
 }
 
-/* Dense slides use the same heading and reading size, with less space spent
-   on decoration. All text remains visible, including with larger font settings. */
+/* Shared card structure for desktops and tablets. */
 @media (min-width: 651px) {
   .slide { padding-inline: 3cqw; }
-  .slide:not(.slide-cover, .slide-closing) { padding-bottom: 2cqw; }
   .slide:not(.slide-cover, .slide-closing) > h2, .slide > .eyebrow:first-child {
     margin-inline: -3cqw;
     padding-inline: 3cqw;
   }
-  .slide > .eyebrow:first-child { padding-top: 1.7cqw; padding-bottom: .35rem; }
-  .slide:not(.slide-cover, .slide-closing) > h2 { padding-bottom: 1.7cqw; margin-bottom: 2cqw; }
   .slide-welcome .stack { grid-auto-rows: 1fr; }
-  .slide-welcome .stack .card { padding-block: 2.4cqw; }
   @media (min-width: 951px) { .photo-slide { grid-template-columns: 21% minmax(0, 1.25fr) minmax(0, 1fr); } }
   .qr-slide { gap: 1.4cqw 2cqw; }
   .qr-card { align-content: center; }
-  .qr-glyph svg { width: 12cqw; }
   .qr-slide .never-list { gap: 1cqw; }
-  .qr-slide .card { padding: 1.15cqw 1.5cqw; }
-  .qr-slide .icon { width: 5cqw; height: 5cqw; }
 
   .slide-scams .slide-body { gap: 1.25cqw; }
   .scam-panels { gap: 1cqw 1.5cqw; }
@@ -1070,12 +1025,9 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .scam-badge { width: 5cqw; }
   .scam-examples { gap: 1cqw; }
   .scam-examples li { min-height: 44px; gap: .65rem; }
-  .slide-scams .card { padding: 1.35cqw 1.6cqw; }
   .slide-scams .other-scams { padding: 1cqw 1.5cqw; }
-  #slide-14, #slide-15 { font-size: max(1rem, 1.6cqw); }
-  #slide-14 h2, #slide-15 h2 { font-size: max(30px, 3.3cqw); }
   #slide-15 .scam-panels { grid-template-rows: auto; }
-  #slide-15 .scam-panel { display: block; }
+  #slide-15 .scam-panel { display: flex; flex-direction: column; }
   #slide-15 .scam-panel-heading { margin-bottom: .45rem; }
   #slide-15 .scam-examples { grid-template-rows: auto; gap: .45rem; }
   #slide-15 li { display: block; min-height: 0; line-height: 1.16; }
@@ -1083,14 +1035,11 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   #slide-15 li:not([hidden]) ~ li { border-top: 1px solid #0b1c3626; padding-top: .4rem; }
   #slide-15 .other-scams p { line-height: 1.2; }
 
-  .slide-closing { padding-block: 2cqw; }
-  .slide-closing h2 { margin-bottom: 1.6cqw; }
   .slide-closing .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .slide .habit { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; padding: 1.5cqw; }
   .slide .habit .icon { width: 4.5cqw; height: 4.5cqw; }
   .habit strong { margin: 0; }
   .habit p { grid-column: 1/-1; }
-  .slide-closing .eyebrow { margin-block: 1.4cqw 1cqw; }
   .advice-list { gap: 1cqw 1.5cqw; }
   .slide .closing-line { margin-top: 1.4cqw; border-top: 1px solid var(--keyline); padding-top: 1cqw; font-size: 1.4em; }
   .closing-line::before { display: none; }
@@ -1219,7 +1168,6 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .cover-content { gap: 6px; }
   .slide .cover-lead { font-size: 18px; }
   .cover-byline::before { display: none; }
-  #cover-world { gap: 2px; }
   #cover-world canvas { height: min(30svh, 140px); }
   .presentation .slide .card { padding: 7px 10px; min-height: 0; gap: 6px; }
   .presentation .slide :is(.slide-body,.stack,.steps-flow,.detail-list,.three-col,.two-col,.route,.taps,.advice-list) { gap: 6px; }
@@ -1270,6 +1218,134 @@ video { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   .slide .branch-card .row .icon { display: none; }
   .slide .branch-card .card-inner { padding: 3px; }
   .presentation .slide .branch-card { padding-block: 4px; gap: 3px; }
+}
+
+/* Size the diagrams and card spacing against the usable height as well as the width.
+   A wide laptop can have less vertical room than a portrait tablet. */
+.deck-stage .slide:not(.slide-cover) { display: flex; flex-direction: column; }
+.deck-stage .slide.measuring { min-height: 0; }
+.slide-cover { justify-content: center; }
+.slide .slide-body { flex: 1; }
+.slide.continued .slide-body { align-content: center; }
+.slide-closing { justify-content: space-evenly; }
+.slide-closing .advice-list li { align-content: start; }
+.slide-welcome .stack { align-content: stretch; }
+@media (min-width: 651px) and (min-height: 541px) {
+  .deck-stage {
+    --unit: min(1cqw, var(--frame) / 56);
+    --inset: clamp(12px, 1.7 * var(--unit), 28px);
+  }
+  .slide { font-size: clamp(1rem, 2.1 * var(--unit), 28px); }
+  .slide:not(.slide-cover, .slide-closing) { padding-bottom: var(--inset); }
+  .slide > .eyebrow:first-child { padding-top: var(--inset); padding-bottom: 5px; }
+  .slide h2 { font-size: clamp(30px, 3.8 * var(--unit), 54px); }
+  .slide:not(.slide-cover, .slide-closing) > h2 { padding-bottom: var(--inset); margin-bottom: var(--inset); }
+  .slide.slide-welcome > h2 { padding-top: var(--inset); }
+  .slide-cover, .slide-closing { padding-block: var(--inset); }
+  .slide-cover h2 { font-size: clamp(38px, min(5.6cqw, 6 * var(--unit)), 86px); }
+  #cover-world canvas { height: min(42cqw, var(--frame) - 48px); }
+  .slide .card, .slide-welcome .stack .card { padding: var(--inset) 1.8cqw; }
+  .slide-welcome .stack .card { font-size: 1.12em; }
+  .slide .icon, .slide .num { width: clamp(48px, 7 * var(--unit), 100px); height: clamp(48px, 7 * var(--unit), 100px); }
+  .slide-footprint .card, .route .card, .branch-card, .response, .step { min-height: 0; }
+  .slide-footprint .stack, .slide .route, .qr-slide .never-list { align-self: stretch; align-content: stretch; }
+  .slide-footprint .card:not(.row), .slide-iceberg .stack .card, .howto { display: flex; flex-direction: column; justify-content: center; }
+  .slide-iceberg .iceberg { min-height: 0; }
+  .slide-iceberg .stack { align-content: stretch; }
+  .slide .trace { width: min(31cqw, var(--frame) - 230px, 430px); margin-block: 2rem; }
+  .trace-ring li, .phone-mock figcaption, .detail-note, .advice-list span { font-size: max(.9rem, .87em); }
+  .phone-mock { align-content: center; }
+  .phone-screen { width: min(100%, var(--frame) * .36); }
+  .slide:not(.continued) .stack-centre { grid-template-rows: auto auto 1fr; }
+  .branch-card { justify-content: space-evenly; gap: 1rem; }
+  .branch-card .card-inner { margin-top: 0; }
+  .step, .response { gap: max(10px, 1.4 * var(--unit)); }
+  .slide .steps-flow .step, .slide-responses .response { padding-block: calc(2.4 * var(--unit)); }
+  .slide .step + .step::before { top: calc(5 * var(--unit)); }
+  .slide:not(.continued):is(.slide-responses, #slide-9, #slide-10, #slide-11, .slide-scams) .slide-body { grid-template-rows: 1fr auto; }
+  .slide .strip { padding-block: calc(1.25 * var(--unit)); }
+  .slide .habit { padding: calc(1.25 * var(--unit)); }
+  .slide .strip > .icon { width: 2.6rem; height: 2.6rem; }
+  .slide .howto .row { margin-bottom: var(--inset); }
+  .taps { gap: var(--inset); }
+  .qr-glyph svg { width: calc(11 * var(--unit)); }
+  .qr-slide .card, .slide-scams .card { padding: calc(1.2 * var(--unit)) 1.4cqw; }
+  .slide .qr-slide .icon { width: calc(5 * var(--unit)); height: calc(5 * var(--unit)); }
+  .slide .qr-slide .icon-plain { width: 2rem; height: 2rem; }
+  .slide-scams .slide-body, .qr-slide, .qr-slide .never-list { row-gap: var(--unit); }
+  .scam-panels, .scam-examples { row-gap: max(6px, .85 * var(--unit)); }
+  .scam-badge { width: calc(5 * var(--unit)); }
+  .slide-scams .other-scams { padding-block: var(--unit); }
+  #slide-15 { font-size: clamp(1rem, 1.48 * var(--unit), 22px); }
+  #slide-13, #slide-14 { font-size: clamp(1rem, 1.8 * var(--unit), 25px); }
+  #slide-14 h2, #slide-15 h2 { font-size: clamp(30px, 3.35 * var(--unit), 48px); }
+  #slide-15 .scam-examples { flex: 1; align-content: space-evenly; gap: .35em; }
+
+  .slide-closing h2 { margin-bottom: var(--inset); }
+  .slide-closing .eyebrow { margin-block: var(--unit); }
+  .advice-list { row-gap: var(--unit); }
+  .slide .closing-line { margin-top: var(--unit); padding-top: var(--unit); }
+  .closing-actions { margin-top: var(--unit); }
+  .closing-actions button { flex: auto; }
+}
+@media (min-width: 951px) and (min-height: 541px) {
+  .slide:not(.continued) .trace + .stack { grid-template-rows: 1fr 1fr .8fr; }
+  .slide:not(.continued) .trace + .stack .row { align-items: center; }
+  .slide-footprint .card-orange { align-items: center; }
+}
+@media (min-width: 651px) and (min-height: 541px) and (max-height: 700px) {
+  .slide .slide-body, .slide .stack { row-gap: 10px; }
+  .slide .card { padding-block: 9px; }
+  .slide .route .card { padding-block: 7px; }
+  .slide .qr-slide .card { padding-block: 6px; }
+  .slide .scam-examples li { line-height: 1.15; }
+  .slide .closing-actions { gap: 6px; }
+  .slide-closing .eyebrow { margin-block: 5px; }
+  .slide .closing-line { margin-top: 5px; padding-top: 5px; }
+  .slide .closing-actions button { padding: 5px 6px; min-height: 46px; }
+  .slide .habit { grid-template-columns: 1fr; gap: 3px; padding: 8px; }
+  .slide .habit .icon { display: none; }
+  .slide .advice-list { gap: 6px 14px; }
+  .slide .detail-list { gap: 8px; }
+  .slide .detail-list .icon { width: 54px; height: 54px; }
+  .scam-example-icon { width: 36px; height: 36px; }
+  .scam-examples li { min-height: 36px; grid-template-columns: 36px 1fr; }
+  .slide .scam-examples .quiz-example { grid-template-columns: 36px 1fr auto; }
+  .slide .quiz-example #quiz-slide-link { grid-column: 3; }
+}
+
+@media (min-width: 651px) and (max-width: 950px) and (min-height: 850px) {
+  .deck-stage { --unit: min(1.35cqw, var(--frame) / 56); }
+  .slide-cover { grid-template-columns: 1fr; text-align: center; align-content: center; gap: 2rem; }
+  #cover-world canvas { height: min(55cqw, 40svh, var(--frame) - 410px); }
+  .slide-cover h2 { font-size: 7.5cqw; }
+  .cover-byline::before { margin-inline: auto; }
+  .slide .trace { width: clamp(210px, var(--frame) - 575px, 340px); }
+  .slide-responses .three-col { grid-template-columns: 1fr; }
+  .slide-responses .response { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; }
+  .response-head { grid-row: span 2; }
+  .slide-responses .response .icon { display: none; }
+  .slide .steps-flow .step { justify-content: center; }
+  .slide .howto .taps { flex: 1; align-content: space-evenly; }
+  .slide .howto .row { margin-top: var(--inset); }
+  .slide .advice-list { grid-template-columns: 1fr 1fr; }
+}
+/* Spread the cards over the available space on a split screen. */
+@media (min-height: 541px) {
+  .continued .slide-body:has(:is(.two-col, .three-col, .steps-flow, .scam-panels) > :not([hidden])) { align-content: stretch; }
+  .continued .slide-body > :is(.two-col, .three-col, .steps-flow) { align-items: stretch; }
+  .continued .scam-panel { display: flex; flex-direction: column; }
+  .continued .scam-examples { flex: 1; align-content: space-evenly; }
+  .continued .other-scams { display: grid; align-content: center; }
+  .continued .howto { display: flex; flex-direction: column; justify-content: center; }
+  .continued .howto .taps { flex: 1; align-content: space-evenly; }
+}
+@media (max-width: 650px) and (min-height: 541px) {
+  .continued :is(.response, .step) { align-content: space-evenly; }
+  .continued .scam-examples li { align-items: center; }
+  .slide-closing { justify-content: center; }
+  .slide-closing .three-col:has(> :not([hidden])), .slide-closing .advice-list:has(> :not([hidden])) { flex: 1; }
+  .slide-closing :is(.habit, .advice-list li) { align-content: center; }
 }
 
 /* Compact spacing leaves Start film and playback controls in view on laptops. */
