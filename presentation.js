@@ -31,6 +31,16 @@
     items.forEach((item, index) => { item.hidden = index < start || index >= end; });
   }
 
+  // Restart the CSS sequence on this screen only. Leave its links, focus,
+  // page position and hash alone, even when the viewer replays mid-animation.
+  function replay() {
+    const page = pages[current];
+    page.classList.add('restarting');
+    void page.offsetWidth;
+    page.classList.remove('restarting');
+  }
+  $('deck-replay').addEventListener('click', replay);
+
   function displayPart() {
     showRange(parts[part], parts[part + 1] ?? items.length);
     $('deck-back').disabled = current === 0 && part === 0;
@@ -135,6 +145,7 @@
     if (part + delta >= 0 && part + delta < parts.length) {
       part += delta;
       displayPart();
+      replay();
       pages[current].querySelector('h2').focus({ preventScroll: true });
     } else if (current + delta >= 0 && current + delta < total) {
       goTo(current + delta, delta < 0);

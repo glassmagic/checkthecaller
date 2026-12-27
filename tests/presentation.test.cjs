@@ -26,6 +26,7 @@ function setup({ hash = '', room = 600, blocks = {} } = {}) {
     'deck-jump': { options: [], handlers: {}, append(option) { this.options.push(option); }, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-progress': { value: 1, offsetHeight: 5 },
     'deck-back': { disabled: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
+    'deck-replay': { handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-next': { hidden: false, handlers: {}, addEventListener(event, fn) { this.handlers[event] = fn; } },
     'deck-count': { textContent: '' },
     'deck-part': { textContent: '' },
@@ -201,4 +202,14 @@ test('the last slide keeps Next until the last screen, and arrow keys stop there
   assert.equal($('deck-next').hidden, true);
   key('ArrowRight');
   assert.equal($('deck-part').textContent, 'Screen 2/2');
+});
+
+test('replaying a demonstration only restarts the visible slide and keeps its address', () => {
+  const { $, pages, location, shown } = setup({ hash: '#slide-10' });
+  const calls = [];
+  pages[9].classList = { add: name => calls.push('+' + name), remove: name => calls.push('-' + name) };
+  $('deck-replay').handlers.click();
+  assert.deepEqual(calls, ['+restarting', '-restarting']);
+  assert.deepEqual(shown(), ['slide-10']);
+  assert.equal(location.hash, '#slide-10');
 });
