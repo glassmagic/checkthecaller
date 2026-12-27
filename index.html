@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05726d">
   <meta name="description" content="Staying Safer in an ever Changing Digital World: a short presentation on simple habits that keep you safer, and an interactive film where you choose what to say when the phone rings.">
-  <meta name="application-name" content=" ">
-  <meta name="apple-mobile-web-app-title" content=" ">
-  <meta property="og:site_name" content=" ">
-  <meta property="og:title" content="  — Staying Safer in an ever Changing Digital World">
+  <meta name="application-name" content="Stay Safer Online">
+  <meta name="apple-mobile-web-app-title" content="Stay Safer Online">
+  <meta property="og:site_name" content="Stay Safer Online">
+  <meta property="og:title" content="Stay Safer Online — Staying Safer in an ever Changing Digital World">
   <meta property="og:description" content="Some simple habits &amp; tips to help keep you and your money safer. A short presentation and an interactive film.">
-  <title>  — Staying Safer in an ever Changing Digital World</title>
+  <title>Stay Safer Online — Staying Safer in an ever Changing Digital World</title>
   <link rel="icon" href="assets/check-the-caller.svg" type="image/svg+xml">
   <link rel="icon" href="assets/check-the-caller.png" type="image/png" sizes="180x180">
   <link rel="apple-touch-icon" href="assets/check-the-caller.png" sizes="180x180">
   <link rel="stylesheet" href="styles.css">
   <script src="access.js" defer></script>
+  <script src="world.js" defer></script>
 </head>
 <body>
   <svg hidden aria-hidden="true" focusable="false"><defs>
@@ -65,12 +66,54 @@
     <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
     <symbol id="i-browser" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M6 5.5h.01M9 5.5h.01M6 12h12M6 16h8"/></symbol>
     <symbol id="i-signpost" viewBox="0 0 24 24"><path d="M12 2v20M3 4h15l3 3-3 3H3V4Zm18 9H6l-3 3 3 3h15v-6Z"/></symbol>
+    <symbol id="i-world" viewBox="0 0 42 42"><g fill="none" stroke="currentColor" stroke-width="3.7" transform="rotate(42 21 21)"><rect x="5" y="8" width="20" height="32" rx="10"/><rect x="17" y="2" width="20" height="32" rx="10"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19M13 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs></svg>
 
-  <section class="access-page" id="access-page" aria-labelledby="access-title">
+  <div id="world-entry">
+    <div class="world-layout">
+      <header class="world-bar">
+        <span class="world-brand"><svg aria-hidden="true"><use href="#i-world"/></svg>staysaferonline.co.uk</span>
+        <button id="motion-toggle" type="button" hidden>Pause motion</button>
+      </header>
+      <canvas id="world-canvas" aria-hidden="true"></canvas>
+      <section id="project-home" aria-labelledby="project-title">
+        <div class="project-intro">
+          <p class="project-label"><span aria-hidden="true">01</span> Presentation</p>
+          <h1 id="project-title" tabindex="-1">Stay Safer <span>Online</span></h1>
+          <p>Learn to spot a scam and what to do if you’re unsure.</p>
+          <button class="project-open" type="button" id="open-project">Open presentation <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <noscript><p>Please enable JavaScript to open this presentation.</p></noscript>
+        </div>
+        <div class="project-list">
+          <div><span aria-hidden="true">02</span><strong>Future project</strong><span>Coming soon</span></div>
+          <div><span aria-hidden="true">03</span><strong>Future project</strong><span>Coming soon</span></div>
+        </div>
+      </section>
+      <section id="welcome-page" aria-labelledby="welcome-title" hidden>
+        <nav aria-label="Presentation links">
+          <button id="welcome-projects" type="button">← All projects</button>
+          <button id="welcome-menu" type="button">Menu, films &amp; quiz</button>
+        </nav>
+        <h1 id="welcome-title" tabindex="-1">How would you like to start?</h1>
+        <button class="welcome-choice" id="open-guide" type="button">
+          <strong>Familiarisation before entering the presentation</strong>
+          <span>Watch how to open a link and get back to your slide on a phone or computer.</span>
+          <b>Watch the short video <svg aria-hidden="true"><use href="#i-arrow"/></svg></b>
+        </button>
+        <button class="welcome-choice" id="start-slides" type="button">
+          <strong>Go straight to the presentation</strong>
+          <span>Start at slide 1 of 16. You can come back to the video at any time.</span>
+          <b>Start presentation <svg aria-hidden="true"><use href="#i-arrow"/></svg></b>
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <section class="access-page" id="access-page" aria-labelledby="access-title" hidden>
     <div class="access-card">
       <div class="access-brand"><strong>This Presentation is updated often</strong><span> </span></div>
-      <h1 id="access-title">Staying Safer in an ever Changing Digital World</h1>
+      <h1 id="access-title" tabindex="-1">Staying Safer in an ever Changing Digital World</h1>
       <p>Some simple habits &amp; tips to help keep you and your money safer. Enter your code to open the presentation and the interactive videos.</p>
       <form id="access-form" novalidate>
         <label for="access-code">Access code</label>
@@ -79,9 +122,25 @@
         <button class="primary-button" id="access-submit" type="submit">Continue <span aria-hidden="true">→</span></button>
       </form>
       <p class="access-support">Need a code? Ask the person who shared this site with you.</p>
-      <noscript><p>This site needs JavaScript. Please enable it to enter your code.</p></noscript>
+      <button type="button" class="text-button" id="access-projects">← All projects</button>
     </div>
   </section>
+
+  <main id="guide-page" hidden aria-labelledby="guide-title">
+    <header class="section-bar">
+      <button id="guide-back" type="button" class="text-button back-button">← Back to choices</button>
+      <button id="guide-start" type="button" class="primary-button primary-yellow">Start presentation →</button>
+    </header>
+    <h1 id="guide-title" tabindex="-1">Opening links and finding your way back</h1>
+    <video id="guide-video" controls playsinline preload="none" aria-label="Opening links on a computer and phone, with spoken instructions and captions"></video>
+    <button id="guide-retry" type="button" class="primary-button primary-yellow" hidden>Video unavailable. Try again</button>
+    <details>
+      <summary>Read the instructions</summary>
+      <p>When you open a link in a new tab, the presentation stays open in its own tab.</p>
+      <p><strong>On a computer</strong>, click the underlined link once. Look at the tabs at the top. Click the small cross on the new website’s tab only, or select the Stay Safer Online tab to return.</p>
+      <p><strong>On a phone</strong>, tap the link once. Tap the tabs button to see your pages. In the example it’s a square with a number. Your browser may look different. Close the new website using its cross. If you still see the tabs, tap Stay Safer Online.</p>
+    </details>
+  </main>
 
   <section class="hub" id="hub" hidden aria-labelledby="hub-title">
     <div class="hub-card">
@@ -110,6 +169,7 @@
         </button>
       </div>
       <p class="access-error" id="hub-error" role="alert" hidden></p>
+      <button type="button" class="text-button" id="hub-welcome">← Welcome &amp; how to open links</button>
       <p class="hub-note"><strong>Be Enlightened not Frightened.</strong> Crime has always existed. Only the methods and tools change. <strong>Forewarned is Forearmed.</strong></p>
     </div>
   </section>
@@ -254,7 +314,7 @@
           </div>
           <div class="stack">
             <div class="card card-teal"><div class="callout-heading"><span class="icon icon-yellow-on-dark"><svg><use href="#i-eye-off"/></svg></span><strong>The simple rule</strong></div><p>The less you share openly, the less a stranger has to work with.</p></div>
-            <div class="card card-cream"><div class="callout-heading"><span class="icon icon-yellow"><svg><use href="#i-help"/></svg></span><strong>Check your Social Media Online Footprint</strong></div><p><a href="https://www.getsafeonline.org/socialchecker/" target="_blank" rel="noopener noreferrer">https://www.getsafeonline.org/socialchecker/<span class="sr-only"> (opens in a new tab)</span></a></p></div>
+            <div class="card card-cream"><div class="callout-heading"><span class="icon icon-yellow"><svg><use href="#i-help"/></svg></span><strong>Check your Social Media Online Footprint</strong></div><p><a href="https://www.getsafeonline.org/socialchecker/" target="_blank" rel="noopener noreferrer">https://www.getsafeonline.org/socialchecker/<span> (opens in a new tab)</span></a></p></div>
           </div>
         </div>
       </article>
@@ -480,7 +540,7 @@
               <div class="scam-panel-heading"><span class="scam-badge" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><h3 id="secure-phone-15-title">How to help secure your phone number</h3></div>
               <ul class="scam-examples" role="list">
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><span>Consider using a personal phone number 'Masking Service' that replaces your real number with a proxy number. This type of service protects your personal number and keeps it private.</span></li>
-                <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><span> input your personal email or any other email address to - <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">https://haveibeenpwned.com/<span class="sr-only"> (opens in a new tab)</span></a> and find out if there has been a compromise and what details if any have been exposed." A free service.</span></li>
+                <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><span> input your personal email or any other email address to - <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">https://haveibeenpwned.com/<span> (opens in a new tab)</span></a> and find out if there has been a compromise and what details if any have been exposed." A free service.</span></li>
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><span>This may sound quite drastic. But if you realise after finding out that your phone number is on scammers lists or you are plagued with scam calls/texts now might be a good time to think of changing your phone number.</span></li>
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-smartphone"/></svg></span><span>You might want to start with any answerphone voice message you may have recorded on your phone. Consider deleting this and allow your network to answer. You really do not want your answerphone voice to be recorded by AI and cloned for scamming.</span></li>
               </ul>

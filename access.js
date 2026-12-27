@@ -77,6 +77,9 @@
   }
 
   function sectionFor(hash) {
+    if (!hash || hash === '#projects') return 'projects';
+    if (hash === '#welcome') return 'welcome';
+    if (hash === '#guide') return 'guide';
     if (hash === '#film') return 'film';
     if (hash === '#qr') return 'qr';
     if (hash === '#quiz') return 'quiz';
@@ -84,10 +87,15 @@
     return 'hub';
   }
   function setHubBusy(busy) {
-    for (const id of ['open-film', 'open-qr', 'open-quiz', 'open-presentation']) $(id).disabled = busy;
+    for (const id of ['open-film', 'open-qr', 'open-quiz', 'open-presentation', 'start-slides', 'guide-start']) $(id).disabled = busy;
   }
   function reveal(section) {
-    $('access-page').hidden = true;
+    $('world-entry').hidden = section !== 'projects' && section !== 'welcome';
+    $('project-home').hidden = section !== 'projects';
+    $('welcome-page').hidden = section !== 'welcome';
+    $('access-page').hidden = section !== 'access';
+    $('guide-page').hidden = section !== 'guide';
+    if (section === 'guide') prepareGuide();
     $('hub').hidden = section !== 'hub';
     $('presentation').hidden = section !== 'presentation';
     $('experience').hidden = section !== 'film';
@@ -97,11 +105,11 @@
     $('quiz-experience').hidden = section !== 'quiz';
     // A hidden video keeps playing its sound, so stop whichever film was just left.
     for (const video of document.querySelectorAll('video')) if (video.closest('[hidden]')) video.pause();
-    if (section === 'hub') $('hub-title').focus({ preventScroll: true });
-    else if (section === 'film') $('start').focus({ preventScroll: true });
-    else if (section === 'qr') $('qr-start').focus({ preventScroll: true });
-    else if (section === 'quiz') $('quiz-title').focus({ preventScroll: true });
-    else $('deck-stage').focus({ preventScroll: true }); // presentation.js then focuses each page heading.
+    const focus = {
+      projects: 'project-title', welcome: 'welcome-title', access: 'access-title', guide: 'guide-title',
+      hub: 'hub-title', film: 'start', qr: 'qr-start', quiz: 'quiz-title', presentation: 'deck-stage',
+    };
+    $(focus[section]).focus({ preventScroll: true });
   }
   function load(section, onReady) {
     const src = SCRIPTS[section];
@@ -128,6 +136,7 @@
       pending = null;
       script.remove();
       setHubBusy(false);
+      if (sectionFor(window.location.hash) !== section) { route(); return; }
       reveal('hub');
       $('hub-error').textContent = `${NAMES[section]} could not load. Check your connection and try again.`;
       $('hub-error').hidden = false;
@@ -137,9 +146,12 @@
   // The address bar hash is the single source of truth for which section is open,
   // so the browser's Back button returns to the menu or the previous page.
   function route() {
-    if (!unlocked) return;
     const section = sectionFor(window.location.hash);
-    load(section, () => reveal(section));
+    if (section !== 'projects' && !unlocked) { reveal('access'); return; }
+    load(section, () => {
+      if (sectionFor(window.location.hash) === section) reveal(section);
+      else route(); // The viewer navigated away while the script was loading.
+    });
   }
   function go(hash) {
     if (window.location.hash === hash) route();
@@ -147,6 +159,7 @@
   }
   function unlock(code) {
     unlocked = true;
+    $('access-code').value = '';
     try { window.sessionStorage.setItem(STORAGE_KEY, code); } catch (_error) { /* Storage is optional. */ }
     route();
   }
@@ -168,15 +181,39 @@
     $('access-code').removeAttribute('aria-invalid');
     $('access-error').hidden = true;
   });
+  const guide = $('guide-video');
+  function prepareGuide() {
+    if (!guide.src) guide.src = 'assets/opening-links.mp4';
+  }
+  function playGuide() {
+    prepareGuide();
+    // Keep the play request in the click gesture. Native controls remain available
+    // if a browser requires a second tap or if someone follows a direct link.
+    guide.play().catch(() => {});
+  }
+  guide.addEventListener('error', () => { $('guide-retry').hidden = false; });
+  $('guide-retry').addEventListener('click', () => {
+    $('guide-retry').hidden = true;
+    guide.load();
+    playGuide();
+  });
+  $('open-guide').addEventListener('click', () => {
+    go('#guide');
+    playGuide();
+  });
+  for (const id of ['access-projects', 'welcome-projects']) $(id).addEventListener('click', () => go('#projects'));
+  for (const id of ['open-project', 'guide-back', 'hub-welcome']) $(id).addEventListener('click', () => go('#welcome'));
   for (const id of ['open-film', 'deck-open-film', 'slide-film-link']) $(id).addEventListener('click', () => go('#film'));
   for (const id of ['open-qr', 'deck-open-qr', 'qr-slide-film-link']) $(id).addEventListener('click', () => go('#qr'));
   for (const id of ['open-quiz', 'quiz-slide-link']) $(id).addEventListener('click', () => go('#quiz'));
   // Keep these links in step with the QR code and AI-powered scams pages.
   $('qr-open-presentation').addEventListener('click', () => go('#slide-11'));
   $('quiz-open-presentation').addEventListener('click', () => go('#slide-12'));
-  for (const id of ['open-presentation', 'film-open-presentation']) $(id).addEventListener('click', () => go('#slide-1'));
-  for (const id of ['deck-menu', 'film-menu', 'qr-menu', 'quiz-menu', 'deck-finish']) $(id).addEventListener('click', () => go('#menu'));
+  for (const id of ['open-presentation', 'film-open-presentation', 'start-slides', 'guide-start']) $(id).addEventListener('click', () => go('#slide-1'));
+  for (const id of ['deck-menu', 'film-menu', 'qr-menu', 'quiz-menu', 'deck-finish', 'welcome-menu']) $(id).addEventListener('click', () => go('#menu'));
   window.addEventListener('hashchange', route);
+  // The public home is already visible. Keep initial keyboard focus at the top.
+  if (window.location.hash) route();
   try {
     const saved = window.sessionStorage.getItem(STORAGE_KEY);
     if (saved) tryCode(saved, { quiet: true });

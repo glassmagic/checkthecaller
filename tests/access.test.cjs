@@ -13,12 +13,15 @@ const FIELDS = { name: 'Test Presenter', greeting: 'Hello, I’m Test', role: 'T
 let payload;
 before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
 
-const IDS = ['access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'hub', 'hub-title', 'hub-error',
+const IDS = ['world-entry', 'project-home', 'project-title', 'open-project', 'access-title', 'access-projects',
+  'welcome-page', 'welcome-title', 'welcome-projects', 'welcome-menu', 'open-guide', 'start-slides', 'hub-welcome',
+  'guide-page', 'guide-title', 'guide-video', 'guide-back', 'guide-start', 'guide-retry',
+  'access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'hub', 'hub-title', 'hub-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-menu', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-menu', 'film-open-presentation', 'film-skip-link', 'start',
   'open-quiz', 'quiz-menu', 'quiz-experience', 'quiz-title', 'quiz-open-presentation', 'quiz-slide-link',
   'open-qr', 'qr-experience', 'qr-menu', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link'];
-const HIDDEN = ['hub', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'hub-error'];
+const HIDDEN = ['access-page', 'welcome-page', 'guide-page', 'guide-retry', 'hub', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'hub-error'];
 // Unlocking awaits WebCrypto PBKDF2, which runs off the event loop, so allow real
 // time as well as a run of event-loop turns before the assertions look at the DOM.
 const settle = async (ms = 400) => {
@@ -28,7 +31,7 @@ const settle = async (ms = 400) => {
   } while (Date.now() < deadline);
 };
 
-function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true, crypto = webcrypto, offline } = {}) {
+function setup({ saved = null, blockedStorage = false, hash = '#menu', fetchOk = true, crypto = webcrypto, offline } = {}) {
   const elements = new Map();
   const scripts = [];
   const listeners = {};
@@ -43,11 +46,12 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
   }
   const privates = ['name', 'name', 'greeting', 'role', 'bio', 'note'].map(field => ({ field, textContent: '', getAttribute(name) { assert.equal(name, 'data-private'); return this.field; } }));
   const $ = id => elements.get(id);
-  const videos = ['experience', 'qr-experience', 'quiz-experience'].map(section => ({
+  const videos = ['experience', 'qr-experience', 'quiz-experience', 'guide-page'].map(section => ({
     section, paused: false,
     pause() { this.paused = true; },
     closest(selector) { assert.equal(selector, '[hidden]'); return $(this.section).hidden ? $(this.section) : null; },
   }));
+  $('guide-video').play = async () => { videos[3].paused = false; };
   const storage = {
     getItem() { if (blockedStorage) throw new Error('blocked'); return saved; },
     setItem(_key, value) { if (blockedStorage) throw new Error('blocked'); saved = value; },
@@ -88,7 +92,7 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
     assert.equal(prevented, true);
   }
   const click = id => { assert.equal($(id).disabled, false, `${id} is disabled`); $(id).handlers.click(); };
-  const visible = () => IDS.filter(id => ['access-page', 'hub', 'presentation', 'experience', 'qr-experience', 'quiz-experience'].includes(id) && !$(id).hidden);
+  const visible = () => IDS.filter(id => ['project-home', 'welcome-page', 'guide-page', 'access-page', 'hub', 'presentation', 'experience', 'qr-experience', 'quiz-experience'].includes(id) && !$(id).hidden);
   return { $, scripts, privates, videos, enter, click, visible, location, fetches: () => fetches, focused: () => focused, saved: () => saved };
 }
 
@@ -413,4 +417,61 @@ test('the quiz lesson and the AI-powered scams slide link to each other', async 
   assert.equal(location.hash, '#quiz');
   assert.deepEqual(visible(), ['quiz-experience']);
   assert.equal(scripts.length, 2);
+});
+
+test('the public project page leads through the access code to the welcome choices', async () => {
+  const { visible, focused, click, enter, fetches, scripts, $ } = setup({ hash: '' });
+  assert.deepEqual(visible(), ['project-home']);
+  assert.equal(fetches(), 0);
+  click('open-project');
+  assert.deepEqual(visible(), ['access-page']);
+  click('access-projects');
+  assert.deepEqual(visible(), ['project-home']);
+  click('open-project');
+  await enter('wrong');
+  assert.deepEqual(visible(), ['access-page']);
+  await enter(CODE);
+  assert.deepEqual(visible(), ['welcome-page']);
+  assert.equal(focused(), 'welcome-title');
+  assert.equal($('guide-video').src, undefined);
+  click('welcome-projects');
+  click('open-project');
+  assert.deepEqual(visible(), ['welcome-page']);
+  click('welcome-menu');
+  assert.deepEqual(visible(), ['hub']);
+  click('hub-welcome');
+  assert.equal(scripts.length, 0);
+  click('start-slides');
+  assert.equal(scripts[0].src, 'presentation.js');
+  scripts[0].onload();
+  assert.deepEqual(visible(), ['presentation']);
+  assert.equal($('guide-video').src, undefined);
+});
+
+test('the tutorial waits for a choice, pauses on exit and continues to slide one', async () => {
+  const { $, enter, visible, videos, scripts, click, location } = setup({ hash: '#welcome' });
+  await enter(CODE);
+  click('open-guide');
+  assert.deepEqual(visible(), ['guide-page']);
+  assert.equal($('guide-video').src, 'assets/opening-links.mp4');
+  assert.equal(videos[3].paused, false);
+  assert.equal(scripts.length, 0);
+  click('guide-back');
+  assert.deepEqual(visible(), ['welcome-page']);
+  assert.equal(videos[3].paused, true);
+  click('open-guide');
+  click('guide-start');
+  assert.equal(location.hash, '#slide-1');
+  scripts[0].onload();
+  assert.equal(videos[3].paused, true);
+  assert.deepEqual(visible(), ['presentation']);
+});
+
+test('a pending script cannot take the viewer away from the project page', async () => {
+  const { enter, click, scripts, visible } = setup({ hash: '#welcome' });
+  await enter(CODE);
+  click('start-slides');
+  click('welcome-projects');
+  scripts[0].onload();
+  assert.deepEqual(visible(), ['project-home']);
 });

@@ -24,6 +24,7 @@ QUIZ_FILES = tuple(f"assets/quiz/{subject}-{letter}.{extension}"
                    for subject in ("man", "woman", "animals")
                    for letter in "abc" for extension in ("mp4", "jpg"))
 PUBLIC_FILES = (
+    "world.js", "assets/opening-links.mp4",
     "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
     "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",
@@ -42,7 +43,7 @@ def local_html():
     document = (ROOT / 'index.html').read_text(encoding='utf-8')
     styles = (ROOT / 'styles.css').read_text(encoding='utf-8')
     scripts = {name: (ROOT / name).read_text(encoding='utf-8')
-               for name in ('access.js', 'app.js', 'qr.js', 'quiz.js', 'presentation.js')}
+               for name in ('access.js', 'world.js', 'app.js', 'qr.js', 'quiz.js', 'presentation.js')}
     mime_types = {'.svg': 'image/svg+xml', '.png': 'image/png',
                   '.jpg': 'image/jpeg', '.woff2': 'font/woff2'}
     for name in PUBLIC_FILES:
@@ -61,12 +62,13 @@ def local_html():
                  '\n}, qr: function () {\n' + scripts['qr.js'] +
                  '\n}, quiz: function () {\n' + scripts['quiz.js'] +
                  '\n}, presentation: function () {\n' + scripts['presentation.js'] + '\n}}};\n' +
-                 scripts['access.js'])
+                 scripts['access.js'] + '\n' + scripts['world.js'])
     # Inline raw-text elements must not contain an HTML closing tag, even in a string.
     bootstrap = re.sub(r'</script', r'<\\/script', bootstrap, flags=re.IGNORECASE)
     styles = re.sub(r'</style', r'<\\/style', styles, flags=re.IGNORECASE)
     document = document.replace('<link rel="stylesheet" href="styles.css">', f'<style>\n{styles}\n</style>')
     document = document.replace('<script src="access.js" defer></script>', '')
+    document = document.replace('<script src="world.js" defer></script>', '')
     licence = html.escape((ROOT / 'assets/fonts/OFL.txt').read_text(encoding='utf-8'))
     document = document.replace('</body>', f'<template id="font-licence">{licence}</template>\n<script>\n{bootstrap}\n</script>\n</body>')
     document = document.replace('Check your connection, then try again.',
