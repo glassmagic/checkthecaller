@@ -17,7 +17,7 @@ const IDS = ['start-screen', 'qr-start-screen', 'video-stage', 'qr-stage', 'acce
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
   'experience', 'film-open-presentation', 'film-skip-link', 'start',
   'open-quiz', 'quiz-experience', 'quiz-intro', 'quiz-intro-title', 'quiz-title', 'quiz-open-presentation', 'quiz-slide-link',
-  'open-qr', 'qr-experience', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link'];
+  'open-qr', 'qr-experience', 'qr-skip-link', 'qr-start', 'qr-open-presentation', 'qr-slide-film-link', 'qr-scams-film-link'];
 const HIDDEN = ['site-header', 'presentation', 'experience', 'film-skip-link', 'qr-experience', 'qr-skip-link', 'quiz-experience', 'access-error', 'section-error'];
 // Unlocking awaits WebCrypto PBKDF2, which runs off the event loop, so allow real
 // time as well as a run of event-loop turns before the assertions look at the DOM.
@@ -340,6 +340,17 @@ test('the QR film links across to the presentation page about QR codes', async (
   assert.deepEqual(visible(), ['presentation']);
   click('qr-slide-film-link');
   assert.equal(location.hash, '#qr');
+  assert.deepEqual(visible(), ['qr-experience']);
+});
+
+test('the two scams slide also links to the QR film', async () => {
+  const { enter, click, location, scripts, visible } = setup({ hash: '#slide-12' });
+  await enter(CODE);
+  scripts[0].onload();
+  click('qr-scams-film-link');
+  assert.equal(location.hash, '#qr');
+  assert.equal(scripts[1].src, 'qr.js');
+  scripts[1].onload();
   assert.deepEqual(visible(), ['qr-experience']);
 });
 

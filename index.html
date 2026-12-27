@@ -66,6 +66,7 @@
     <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
     <symbol id="i-browser" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M6 5.5h.01M9 5.5h.01M6 12h12M6 16h8"/></symbol>
     <symbol id="i-signpost" viewBox="0 0 24 24"><path d="M12 2v20M3 4h15l3 3-3 3H3V4Zm18 9H6l-3 3 3 3h15v-6Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
     <symbol id="i-world" viewBox="0 0 42 42"><g fill="none" stroke="currentColor" stroke-width="3.7" transform="rotate(42 21 21)"><rect x="5" y="8" width="20" height="32" rx="10"/><rect x="17" y="2" width="20" height="32" rx="10"/></g></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19M13 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs></svg>
@@ -77,11 +78,15 @@
     <div class="entry-content">
       <canvas id="world-canvas" aria-hidden="true"></canvas>
       <div class="entry-copy">
+        <p class="welcome-note">Good to see you.</p>
         <h1 id="access-title">Stay Safer <span>Online</span></h1>
         <p>Learn to spot a scam and what to do if you’re unsure.</p>
         <form id="access-form" novalidate>
           <label for="access-code">Enter your access code</label>
-          <input id="access-code" name="access-code" type="password" autocomplete="off" spellcheck="false" aria-describedby="access-error" required>
+          <div class="code-field">
+            <svg aria-hidden="true"><use href="#i-lock"/></svg>
+            <input id="access-code" name="access-code" type="password" autocomplete="off" spellcheck="false" aria-describedby="access-error" required>
+          </div>
           <button id="access-submit" type="submit">Continue <span aria-hidden="true">→</span></button>
           <p class="access-error" id="access-error" role="alert" hidden></p>
         </form>
@@ -181,12 +186,13 @@
     <div class="deck-stage" id="deck-stage" tabindex="-1">
 
       <article class="slide slide-cover" id="slide-1" aria-labelledby="slide-1-title">
+        <div id="cover-world"></div>
         <div class="cover-content">
+          <p class="welcome-note">Make yourself comfortable.</p>
           <h2 id="slide-1-title" tabindex="-1">Staying Safer in an ever Changing <span>Digital World</span></h2>
           <p class="cover-lead">Some simple habits &amp; tips to help keep you and your money safer.</p>
           <p class="cover-byline"><span>Last updated January 2027</span></p>
         </div>
-        <div id="cover-world"></div>
       </article>
 
       <article class="slide slide-welcome" id="slide-2" aria-labelledby="slide-2-title" hidden>
@@ -204,7 +210,7 @@
       </article>
 
       <article class="slide slide-footprint" id="slide-3" aria-labelledby="slide-3-title" hidden>
-        <p class="eyebrow">PART ONE · YOUR DIGITAL FOOTPRINT</p>
+        <p class="eyebrow">Part one · Your digital footprint</p>
         <h2 id="slide-3-title" tabindex="-1">Every device you use leaves a trace</h2>
         <div class="slide-body two-col">
           <div class="trace" role="group" aria-label="You at the centre, linked to your phone, computer, smart TV, bank card, car and doorbell">
@@ -222,13 +228,13 @@
           <div class="stack">
             <div class="card card-grey row"><span class="icon icon-purple-solid"><svg><use href="#i-drive"/></svg></span><div><strong>Kept on the device</strong><p>Whether or not you are online.</p></div></div>
             <div class="card card-grey row"><span class="icon icon-teal-solid"><svg><use href="#i-cloud"/></svg></span><div><strong>Kept on the internet</strong><p>“The cloud”: now, or the next time the device connects.</p></div></div>
-            <div class="card card-orange"><p><strong>All of it together is your digital footprint.</strong></p></div>
+            <div class="card card-insight"><p><strong>All of it together is your digital footprint.</strong></p></div>
           </div>
         </div>
       </article>
 
       <article class="slide slide-iceberg" id="slide-4" aria-labelledby="slide-4-title" hidden>
-        <p class="eyebrow">PART ONE · YOUR DIGITAL FOOTPRINT</p>
+        <p class="eyebrow">Part one · Your digital footprint</p>
         <h2 id="slide-4-title" tabindex="-1">Some of it, anyone can see</h2>
         <div class="slide-body two-col">
           <div class="iceberg">
@@ -242,14 +248,14 @@
             </div>
           </div>
           <div class="stack">
-            <div class="card card-teal"><div class="callout-heading"><span class="icon icon-yellow-on-dark"><svg><use href="#i-eye-off"/></svg></span><strong>The simple rule</strong></div><p>The less you share openly, the less a stranger has to work with.</p></div>
-            <div class="card card-cream"><div class="callout-heading"><span class="icon icon-yellow"><svg><use href="#i-help"/></svg></span><strong>Check your Social Media Online Footprint</strong></div><p><a href="https://www.getsafeonline.org/socialchecker/" target="_blank" rel="noopener noreferrer">https://www.getsafeonline.org/socialchecker/<span> (opens in a new tab)</span></a></p></div>
+            <div class="card card-insight"><div class="callout-heading"><span class="icon icon-yellow-on-dark"><svg><use href="#i-eye-off"/></svg></span><strong>The simple rule</strong></div><p>The less you share openly, the less a stranger has to work with.</p></div>
+            <div class="card card-cream"><div class="callout-heading"><span class="icon icon-yellow"><svg><use href="#i-help"/></svg></span><strong>Check your Social Media Online Footprint</strong></div><p><a href="https://www.getsafeonline.org/socialchecker/" target="_blank" rel="noopener noreferrer">getsafeonline.org/socialchecker<span> (opens in a new tab)</span></a></p></div>
           </div>
         </div>
       </article>
 
       <article class="slide" id="slide-5" aria-labelledby="slide-5-title" hidden>
-        <p class="eyebrow">PART ONE · YOUR DIGITAL FOOTPRINT</p>
+        <p class="eyebrow">Part one · Your digital footprint</p>
         <h2 id="slide-5-title" tabindex="-1">How your details reach a scammer</h2>
         <div class="slide-body flow">
           <ol class="route">
@@ -263,7 +269,7 @@
       </article>
 
       <article class="slide" id="slide-6" aria-labelledby="slide-6-title" hidden>
-        <p class="eyebrow">PART ONE · YOUR DIGITAL FOOTPRINT</p>
+        <p class="eyebrow">Part one · Your digital footprint</p>
         <h2 id="slide-6-title" tabindex="-1">Your photos carry hidden details</h2>
         <div class="slide-body photo-slide">
           <figure class="phone-mock"><div class="phone-screen" aria-hidden="true"><span class="phone-sun"></span><span class="phone-hill"></span><span class="phone-cam"><svg><use href="#i-camera"/></svg></span></div><figcaption>Every photo you share</figcaption></figure>
@@ -273,12 +279,12 @@
             <li><span class="icon icon-peach icon-orange"><svg><use href="#i-compass"/></svg></span><div><strong>Which way you were facing</strong><p>And whether you were moving</p></div></li>
             <li class="detail-note">…and dozens more, depending on your phone’s settings. Anyone you send the photo to may be able to read them.</li>
           </ul>
-          <div class="card card-teal card-centre"><span class="icon icon-yellow-on-dark"><svg><use href="#i-bulb"/></svg></span><strong>One thing to do this week</strong><p>If not required, turn off “location” in your camera settings. Not sure how? Ask a family member or your phone shop.</p></div>
+          <div class="card card-insight card-centre"><span class="icon icon-yellow-on-dark"><svg><use href="#i-bulb"/></svg></span><strong>One thing to do this week</strong><p>If not required, turn off “location” in your camera settings. Not sure how? Ask a family member or your phone shop.</p></div>
         </div>
       </article>
 
       <article class="slide" id="slide-7" aria-labelledby="slide-7-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART TWO · WHEN THE PHONE RINGS</p>
+        <p class="eyebrow eyebrow-teal">Part two · When the phone rings</p>
         <h2 id="slide-7-title" tabindex="-1">It depends who’s calling</h2>
         <div class="slide-body stack-centre">
           <p class="ring-pill"><span class="icon icon-yellow-on-dark"><svg><use href="#i-phone"/></svg></span>The phone rings</p>
@@ -297,7 +303,7 @@
       </article>
 
       <article class="slide slide-responses" id="slide-8" aria-labelledby="slide-8-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART TWO · WHEN THE PHONE RINGS</p>
+        <p class="eyebrow eyebrow-teal">Part two · When the phone rings</p>
         <h2 id="slide-8-title" tabindex="-1">Three responses to learn by heart</h2>
         <div class="slide-body">
           <div class="three-col">
@@ -314,7 +320,7 @@
       </article>
 
       <article class="slide" id="slide-9" aria-labelledby="slide-9-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART TWO · WHEN THE PHONE PINGS</p>
+        <p class="eyebrow eyebrow-teal">Part two · When the phone pings</p>
         <h2 id="slide-9-title" tabindex="-1">A message arrives: four steps before you tap</h2>
         <div class="slide-body">
           <ol class="four-col steps-flow">
@@ -336,7 +342,7 @@
       </article>
 
       <article class="slide" id="slide-10" aria-labelledby="slide-10-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART TWO · A PRACTICAL STEP</p>
+        <p class="eyebrow eyebrow-teal">Part two · A practical step</p>
         <h2 id="slide-10-title" tabindex="-1">Blocking a number takes three taps</h2>
         <div class="slide-body">
           <div class="two-col">
@@ -354,7 +360,7 @@
       </article>
 
       <article class="slide" id="slide-11" aria-labelledby="slide-11-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART THREE · WHEN A QR CODE IS PRESENT</p>
+        <p class="eyebrow eyebrow-teal">Part three · When a QR code is present</p>
         <h2 id="slide-11-title" tabindex="-1">QR codes: always be vigilant and wary</h2>
         <div class="slide-body two-col qr-slide">
           <div class="card card-dark qr-card"><span class="qr-glyph"><svg><use href="#i-qr"/></svg></span><strong>A QR (Quick Response) code is a web link you can’t read.</strong><p>Anyone can easily generate one and stick it anywhere they have access to.</p></div>
@@ -368,7 +374,7 @@
       </article>
 
       <article class="slide slide-scams" id="slide-12" aria-labelledby="slide-12-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART THREE · SOPHISTICATED SCAMS</p>
+        <p class="eyebrow eyebrow-teal">Part three · Sophisticated scams</p>
         <h2 id="slide-12-title" tabindex="-1">Two types of topical scams to watch for</h2>
         <div class="slide-body">
           <div class="two-col scam-panels scam-panels-three">
@@ -377,7 +383,7 @@
               <ul class="scam-examples" role="list">
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-users"/></svg></span><span>Deepfakes that impersonate someone in real time</span></li>
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-voice-wave"/></svg></span><span>Voice cloning</span></li>
-                <li class="quiz-example">
+                <li class="activity-example">
                   <span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-video"/></svg></span>
                   <span>Video deepfakes</span>
                   <button class="primary-button" id="quiz-slide-link" type="button">Take the AI video quiz <span aria-hidden="true">→</span></button>
@@ -389,7 +395,11 @@
               <ul class="scam-examples" role="list">
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-sticker"/></svg></span><span>Fake QR code stickers</span></li>
                 <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-browser"/></svg></span><span>QR codes on websites that lead to scams</span></li>
-                <li><span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-signpost"/></svg></span><span>QR codes on public signs that lead to scams</span></li>
+                <li class="activity-example">
+                  <span class="scam-example-icon" aria-hidden="true"><svg focusable="false"><use href="#i-signpost"/></svg></span>
+                  <span>QR codes on public signs that lead to scams</span>
+                  <button class="primary-button" id="qr-scams-film-link" type="button">Watch the QR film <span aria-hidden="true">→</span></button>
+                </li>
               </ul>
             </section>
           </div>
@@ -398,7 +408,7 @@
       </article>
 
       <article class="slide slide-scams" id="slide-13" aria-labelledby="slide-13-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART FOUR · ONLINE BANKING AND PURCHASES</p>
+        <p class="eyebrow eyebrow-teal">Part four · Online banking and purchases</p>
         <h2 id="slide-13-title" tabindex="-1">Online Banking and Purchases (Some Tips)</h2>
         <div class="slide-body">
           <div class="two-col scam-panels">
@@ -425,7 +435,7 @@
       </article>
 
       <article class="slide slide-scams" id="slide-14" aria-labelledby="slide-14-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART FIVE · EMAIL SECURITY &amp; ALIAS SERVICES</p>
+        <p class="eyebrow eyebrow-teal">Part five · Email security &amp; alias services</p>
         <h2 id="slide-14-title" tabindex="-1">Using an 'Alias' Email address/service to reduce online risk.</h2>
         <div class="slide-body">
           <div class="two-col scam-panels">
@@ -452,7 +462,7 @@
         </div>
       </article>
       <article class="slide slide-scams" id="slide-15" aria-labelledby="slide-15-title" hidden>
-        <p class="eyebrow eyebrow-teal">PART SIX · PHONE NUMBER SECURITY</p>
+        <p class="eyebrow eyebrow-teal">Part six · Phone number security</p>
         <h2 id="slide-15-title" tabindex="-1">Your personal phone number - reduce your online risk now</h2>
         <div class="slide-body">
           <div class="two-col scam-panels">
@@ -486,14 +496,14 @@
           <div class="card card-white habit"><span class="icon icon-purple-solid"><svg><use href="#i-phone"/></svg></span><strong>Silence, Question, No</strong><p>The three responses for unknown callers.</p></div>
           <div class="card card-white habit"><span class="icon icon-green-solid"><svg><use href="#i-list"/></svg></span><strong>Stop, check, report, ask</strong><p>Before you tap, scan, or reply.</p></div>
         </div>
-        <p class="eyebrow eyebrow-yellow">FREE ADVICE &amp; TOOLS (all links open in a separate tab)</p>
+        <p class="eyebrow eyebrow-yellow">Free advice &amp; tools (all links open in a separate tab)</p>
         <ul class="advice-list">
           <li><a href="https://www.ofcom.org.uk/online-safety/protecting-children/raising-the-age-for-children-to-access-social-media-ofcom-sets-out-practical-industry-guidance-on-age-checks-at-16" target="_blank" rel="noopener noreferrer">ofcom.org.uk<span class="sr-only"> (opens in a new tab)</span></a><span>Restricting accounts for under 16s</span></li>
           <li><a href="https://stopthinkfraud.campaign.gov.uk/" target="_blank" rel="noopener noreferrer">stopthinkfraud.campaign.gov.uk<span class="sr-only"> (opens in a new tab)</span></a><span>The government’s fraud campaign</span></li>
           <li><a href="https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online" target="_blank" rel="noopener noreferrer">ncsc.gov.uk<span class="sr-only"> (opens in a new tab)</span></a><span>Staying secure online - Top Tips.</span></li>
-          <li><a href="https://images.google.co.uk/" target="_blank" rel="noopener noreferrer">https://images.google.co.uk/<span class="sr-only"> (opens in a new tab)</span></a><span>Check an online photo</span></li>
-          <li><a href="https://www.getsafeonline.org/checkawebsite/" target="_blank" rel="noopener noreferrer">https://www.getsafeonline.org/checkawebsite/<span class="sr-only"> (opens in a new tab)</span></a><span>Check out a website</span></li>
-          <li><a href="https://www.getsafeonline.org/spottheai/" target="_blank" rel="noopener noreferrer">https://www.getsafeonline.org/spottheai/<span class="sr-only"> (opens in a new tab)</span></a><span>Can you identify AI from real?</span></li>
+          <li><a href="https://images.google.co.uk/" target="_blank" rel="noopener noreferrer">images.google.co.uk<span class="sr-only"> (opens in a new tab)</span></a><span>Check an online photo</span></li>
+          <li><a href="https://www.getsafeonline.org/checkawebsite/" target="_blank" rel="noopener noreferrer">getsafeonline.org/checkawebsite<span class="sr-only"> (opens in a new tab)</span></a><span>Check out a website</span></li>
+          <li><a href="https://www.getsafeonline.org/spottheai/" target="_blank" rel="noopener noreferrer">getsafeonline.org/spottheai<span class="sr-only"> (opens in a new tab)</span></a><span>Can you identify AI from real?</span></li>
         </ul>
         <p class="closing-line">Be Enlightened, not Frightened.</p>
         <div class="closing-actions">
@@ -506,6 +516,7 @@
     </div>
     <nav id="deck-controls" class="deck-nav" aria-label="Presentation pages">
       <button class="text-button" id="deck-back" type="button"><span aria-hidden="true">←</span> Back</button>
+      <span class="pace-note"><svg aria-hidden="true"><use href="#i-shield"/></svg>Pause whenever you like</span>
       <div class="slide-picker">
         <span class="deck-position" aria-live="polite"><span id="deck-count">1 of 16</span><span id="deck-part"></span></span>
         <svg aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>

@@ -8,7 +8,6 @@
   if (!c) return;
   const { sin, cos, PI, min, sqrt } = Math,
     TAU = PI * 2;
-  const rgb = (r, g, b, a) => 'rgba(' + [r, g, b, a].join(',') + ')';
 
   // Simplified coastline polygons sampled once into dots on a unit sphere.
   // prettier-ignore
@@ -84,20 +83,30 @@
   function sparkle(c, x, y, s, col) {
     at(c, x, y, 0, s, () => path(c, 'M0 -1Q.06 -.05 1 0Q.06 .05 0 1Q-.06 .05 -1 0Q-.06 -.05 0 -1', col));
   }
-  function panel(c, W, H, col, ink, shade) {
+  function browserFrame(c, W, H) {
     const x = -W / 2,
       y = -H / 2,
       r = W * 0.073;
-    shadow(c, shade, 35, 4, 26);
-    box(c, x, y, W, H, r, col);
+    shadow(c, '#06193265', 26, 0, 18);
+    box(c, x + 5, y + 7, W, H, r, linear(c, x, y, -x, -y, '#97edff6b', '#6fbed32b', '#47a6c983'), '#b8eef570', 2);
+    off(c);
+    box(c, x, y, W, H, r, linear(c, x, y, -x, -y, '#76b6cd88', '#368ab537', '#88b6d93d'));
     off(c);
     c.save();
     c.clip();
 
-    box(c, x, y, W, H * 0.17, 0, '#ffffff5c');
+    // Reflections along the bevel and across the upper left of the glass.
+    path(c, 'M-220 -180H32L-163 175H-220Z', linear(c, -200, -150, -60, 0, '#eeffff45', '#eeffff00'));
+    box(c, x, y, W, H * 0.17, 0, linear(c, x, y, -x, y, '#ecffff9e', '#ffffff54'));
     box(c, x, y + H * 0.17, W, 1.5, 0, '#ffffffbd');
-    for (let j = 0; j < 3; j++) oval(c, x + W * (0.066 + j * 0.058), y + H * 0.086, W * 0.014, W * 0.014, ink);
-    box(c, x + W * 0.31, y + 0.06 * H, W * 0.56, H * 0.053, 10, '#ffffff88');
+    for (let j = 0; j < 3; j++) oval(c, x + W * (0.066 + j * 0.058), y + H * 0.086, W * 0.014, W * 0.014, '#154564');
+    // A single lock in the address bar leaves the globe unobstructed.
+    at(c, W * 0.394, y + H * 0.085, 0, 1, () => {
+      box(c, -7, -12, 14, 19, 7, null, '#153753', 3.8);
+      box(c, -12, -3, 24, 17, 4, '#153753');
+      path(c, 'M-5 5l3 3 7-7', null, '#ffdb89', 2.7);
+    });
+    box(c, x + W * 0.29, y + 0.065 * H, W * 0.47, H * 0.042, 10, '#ffffff88');
     c.restore();
     box(c, x, y, W, H, r, null, linear(c, x, y, -x, -y, '#ffffff', '#ffffffaa', '#ffffff60', '#ffffffee'), 2.4);
     box(c, x + 3, y + 3, W - 6, H - 6, r - 2, null, '#ffffff50', 1.35);
@@ -105,10 +114,10 @@
 
   function globe(c, R, t, x, y) {
     if (!earth.length)
-      for (let v = -56; v <= 83; v += 1.65)
-        for (let u = -180; u < 180; u += 1.65 / cos(v * rad))
+      for (let v = -56; v <= 83; v += 1.7)
+        for (let u = -180; u < 180; u += 1.7 / cos(v * rad))
           if (continents.some((shape) => inside(u, v, shape))) earth.push(globePoint(u, v));
-    const a = -0.095 - t * 0.073 + x * 0.27,
+    const a = -0.075 - t * 0.046 + x * 0.27,
       b = 0.4 + y * 0.16,
       ca = cos(a),
       sa = sin(a),
@@ -118,14 +127,17 @@
       const z = p[2] * ca - p[0] * sa;
       return [(p[0] * ca + p[2] * sa) * R, (-p[1] * cb + z * sb) * R, z * cb + p[1] * sb];
     }
-    shadow(c, '#4aebff50', 26, 0, 0);
+    shadow(c, '#00112caa', 26, 8, 15);
+    oval(c, 0, 0, R, R, '#0a3153');
+    off(c);
+    shadow(c, '#4aebff75', 22, 0, 0);
     oval(
       c,
       0,
       0,
       R,
       R,
-      radial(c, -R * 0.41, -R * 0.46, R * 1.6, '#28788a', '#113e68', '#0c2344', '#050e2c'),
+      radial(c, -R * 0.41, -R * 0.46, R * 1.6, '#32b4be', '#0a5a82', '#0a2856', '#041836'),
       '#a2ebdf',
       1.7,
     );
@@ -142,14 +154,14 @@
         }
         last = z > 0;
       }
-      paint(c, null, '#8addff4a', 0.85);
+      paint(c, null, '#8addff36', 0.85);
     }
-    c.fillStyle = '#7edfde';
+    c.fillStyle = linear(c, -R * 0.5, -R, R * 0.25, R, '#dbfff4', '#75edee', '#428dcb');
     c.beginPath();
     for (const p of earth) {
       const [u, v, z] = project(p);
       if (z < 0) continue;
-      const r = R * 0.0062 * (0.4 + 0.72 * z);
+      const r = R * 0.0072 * (0.4 + 0.72 * z);
       c.moveTo(u + r, v);
       c.arc(u, v, r, 0, TAU);
     }
@@ -162,6 +174,7 @@
       R,
       gradient(c.createRadialGradient(0, 0, 0.75 * R, 0, 0, R), ['#bbffff00', '#bcffff12', '#9ff9ee77']),
     );
+    oval(c, -R * 0.38, -R * 0.5, R * 0.46, R * 0.17, linear(c, -R, -R, 0, 0, '#c2ffff55', '#fff0'), null, 0, -0.58);
     c.restore();
     // Arcs join illustrative locations on the visible side of the globe.
     // prettier-ignore
@@ -189,38 +202,89 @@
     });
   }
   function windowWorld(c, t, x, y) {
-    c.translate(4 * x, 5 * sin(t * 0.65));
-    for (let i = 0; i < 36; i++) {
-      const u = 235 * cos(i * 2.4),
-        v = 212 * sin(i * 3.7);
-      oval(c, u, v, 1.2, 1.2, rgb(208, 253, 244, 0.55 + 0.4 * sin(i + t)));
+    // The glass, globe and foreground respond at different depths.
+    const lift = sin(t * 0.64);
+    at(c, -4 - 4 * x, -38 + 4 * lift - 3 * y, 0.075 + 0.019 * sin(t * 0.48) + 0.018 * x, 1, () => {
+      browserFrame(c, 406, 320);
+    });
+    at(c, -3 + 4 * x, -23 + 3 * lift + 4 * y, -0.11, 1, () => globe(c, 140, t, x, y));
+    sparkle(c, -202, -115, 10 + 1.5 * sin(t), '#ffebae');
+    sparkle(c, 217, 1, 9 + 1.4 * cos(t), '#b9eee8');
+    sparkle(c, 149, -84, 6 + sin(t * 0.8), '#e4fbff');
+
+    oval(c, 0, 187, 225, 23, '#06153355');
+    at(c, 86 + 6 * x, 146 + 5 * y, -0.062, 1, () => {
+      book(c, '#69e0bd', '#1c9b8c', '#0d5461');
+      at(c, -17, -40, -0.024, 0.96, () => book(c, '#ffbe76', '#ed814c', '#a83d2a', true));
+    });
+    at(c, -125 + 9 * x, 94 + 6 * y, 0.018, 1, () => drawCuppa(c, t));
+  }
+
+  // Draw the top cover, two page edges and a rounded spine in local coordinates.
+  function book(c, light, mid, dark, bookmark = false) {
+    shadow(c, '#041b3966', 10, 0, 6);
+    path(c, 'M-102 34L-70 11H134L101 42H-102Z', dark);
+    off(c);
+    path(c, 'M99 35L132 9V16L99 42Z', dark);
+    path(c, 'M95 6L128 -19V12L95 37Z', linear(c, 95, 4, 124, 36, '#ae7751', '#ffda94', '#ba8459'));
+    box(c, -93, 4, 189, 34, 2, linear(c, 0, 4, 0, 38, '#deb67c', '#fff2c9', '#fff7dc', '#eed29e'));
+    for (let j = 0; j < 3; j++) {
+      const v = 14 + j * 8;
+      box(c, -88, v, 184, 1, 0, '#b2693038');
+      path(c, 'M96 ' + v + 'l32 -25', null, '#99603e46');
     }
-    at(c, -6, -2, 0.068 + 0.029 * sin(t * 0.41), 1, () => {
-      panel(
-        c,
-        430,
-        342,
-        linear(c, -200, -130, 192, 179, '#478dab9a', '#75adce30', '#c2e7ff3a'),
-        '#1d4b6a',
-        '#03122466',
+    path(
+      c,
+      'M-103 0L-74 -23Q-71 -25 -64 -25H130Q137 -24 133 -20L101 5H-103Z',
+      linear(c, -98, 0, 117, -24, mid, light, mid),
+    );
+    path(c, 'M-83 3H-97Q-108 3 -108 21T-97 39H101', null, linear(c, -108, 18, 96, 18, dark, mid), 6);
+    box(c, -99, 0, 202, 6, 3, linear(c, 0, 0, 0, 6, light, mid));
+    box(c, -108, 1, 20, 40, [10, 2, 2, 10], linear(c, -108, 0, -88, 0, dark, mid, light, mid));
+    if (bookmark) {
+      shadow(c, '#81291166', 3, 2, 3);
+      path(c, 'M41 18H65L63 77L52 68L40 76Z', linear(c, 41, 18, 43, 76, '#a23226', '#ff7758', '#e94b35'));
+      off(c);
+    }
+  }
+
+  function drawCuppa(c, t) {
+    for (let j = 0; j < 2; j++) {
+      const drift = 6 * sin(t * 1.25 + j * 2);
+      at(c, j * 25 - 13, -35, 0, 1 - j * 0.21, () =>
+        path(
+          c,
+          'M0 0 C-21 -29 ' + (24 + drift) + ' -38 0 -79',
+          null,
+          linear(c, 0, -79, 0, 0, '#fffdec00', '#fff9e4bc'),
+          5,
+        ),
       );
-    });
-    at(c, -12, 11, 0, 1, () => globe(c, 158, t, x, y));
-    at(c, 128, 111, -0.08 + 0.045 * sin(t * 0.54), 1, () => {
-      panel(
-        c,
-        157,
-        123,
-        linear(c, -79, -48, 76, 72, '#f5fffe', '#c2f2f3ed', '#9fe7e3'),
-        '#329790',
-        '#01092980',
-      );
-      box(c, -18, -21, 36, 47, 17, null, '#0b475c', 8);
-      box(c, -30, 0, 60, 41, 9, linear(c, -19, -3, 18, 39, '#177473', '#05354f'));
-      path(c, 'M-12 19L-3 28L14 11', null, '#ffedac', 5.5);
-    });
-    sparkle(c, 136, -141, 12 + 4 * cos(t), '#ffe9ae');
-    sparkle(c, -171, 102, 9 + 3 * sin(t), '#d8ffff');
+    }
+    shadow(c, '#0417326b', 12, 5, 9);
+    oval(c, 0, 91, 104, 16, linear(c, -104, 0, 104, 0, '#65adb3', '#dcffec', '#438b96'));
+    off(c);
+    oval(c, 0, 86, 105, 17, linear(c, 0, 69, 0, 102, '#ffefcc', '#fffdf5', '#c7ece4'), '#fffdf2', 2);
+    oval(c, 2, 86, 76, 10, '#d1c2a3');
+    oval(c, 9, 87, 54, 7, '#80512766');
+    const handle = 'M58 4C113 -21 115 56 47 58';
+    shadow(c, '#5c281576', 5, 3, 4);
+    path(c, handle, null, linear(c, 46, 0, 98, 34, '#a24817', '#ffca6a', '#ed8c24'), 15);
+    off(c);
+    path(c, 'M66 0C95 -10 104 10 94 29', null, '#ffedaf', 3);
+    shadow(c, '#984c2266', 7, 4, 4);
+    path(
+      c,
+      'M-72 -15Q-70 84 -18 88H18Q70 84 72 -15Z',
+      radial(c, -32, 8, 114, '#ffe9a0', '#ffcf66', '#f4a333', '#c15c1a'),
+    );
+    off(c);
+    path(c, 'M-63 -3Q-61 35 -40 55Q-56 29 -53 0Z', '#fff8d589');
+    oval(c, 0, -15, 72, 17, '#ffedbc', '#fff5ce', 1.5);
+    oval(c, 0, -15, 65, 13, linear(c, 0, -28, 0, 0, '#b75720', '#ffd281'));
+    oval(c, 0, -12, 60, 10, linear(c, 0, -22, 0, -2, '#6f3015', '#af5423', '#d57d38'));
+    path(c, 'M-50 -12Q-38 -18 -16 -17', null, '#ffd492', 2);
+    path(c, 'M0 63C-9 54 -34 39 -20 26Q-10 18 0 31Q10 18 20 26C34 39 9 54 0 63', '#fff9e8');
   }
 
   let seconds = 0;
@@ -262,15 +326,17 @@
     draw();
     if (!reduced.matches) request = requestAnimationFrame(frame);
   }
-  host.addEventListener('pointermove', (event) => {
-    if (reduced.matches || event.pointerType !== 'mouse') return;
-    const bounds = host.getBoundingClientRect();
-    targetX = (2 * (event.clientX - bounds.left)) / bounds.width - 1;
-    targetY = (2 * (event.clientY - bounds.top)) / bounds.height - 1;
-  });
-  host.addEventListener('pointerleave', () => {
-    targetX = targetY = 0;
-  });
+  for (const surface of [host, cover]) {
+    surface.addEventListener('pointermove', (event) => {
+      if (reduced.matches || event.pointerType !== 'mouse') return;
+      const bounds = surface.getBoundingClientRect();
+      targetX = (2 * (event.clientX - bounds.left)) / bounds.width - 1;
+      targetY = (2 * (event.clientY - bounds.top)) / bounds.height - 1;
+    });
+    surface.addEventListener('pointerleave', () => {
+      targetX = targetY = 0;
+    });
+  }
   reduced.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);
   const observer = new MutationObserver(() => {
