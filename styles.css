@@ -340,7 +340,7 @@ h1 span { color: var(--yellow); }
 }
 .slide-scams .other-scams { background: var(--grey); }
 .other-scams p { color: var(--ink); }
-.slide-closing h2 { margin-bottom: 3.5cqw; }
+.slide-closing h2 { margin-bottom: 3.5cqw; text-align: center; }
 .slide-closing .eyebrow { margin: 1.6rem 0 .7rem; }
 .habit { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
 .slide .habit { padding: 2cqw; }
