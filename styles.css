@@ -353,7 +353,7 @@ h1 span { color: var(--yellow); }
 .advice-list a { font-weight: 700; word-break: break-word; color: white; }
 .advice-list a:focus-visible { outline-color: var(--yellow); }
 .advice-list span { font-size: .9rem; color: #cfe6e3; }
-.slide .closing-line { margin-top: 1.6rem; padding-top: 1rem; font-size: 1.65em; font-style: italic; font-weight: 700; }
+.slide .closing-line { margin-top: 1.6rem; padding-top: 1rem; font-size: 1.65em; font-style: italic; font-weight: 700; text-align: center; }
 .closing-line::before { content: ''; display: block; width: 3rem; border-top: 3px solid var(--yellow); margin-bottom: .7rem; }
 .closing-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.4rem; }
 .presentation .primary-yellow { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
