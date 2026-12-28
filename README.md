@@ -25,7 +25,7 @@ Press Ctrl+C to stop the local server. It listens on localhost only and supports
 
 Run `make local` (or `uv run --locked scripts/site.py local`). It creates `local/index.html` plus sixteen video files beside it. These include the two phone-film endings and their portrait versions, three QR code film videos and nine quiz clips. Copy the whole `local/` folder to your computer or USB drive, then double-click `index.html` to open it in a current desktop browser. No web server, installation or internet connection is needed to view the copy. Use the usual access code.
 
-The HTML includes the styles, scripts, images, Carlito fonts and their licence, and the sealed payload that the access code unlocks. That payload carries no personal details, and neither the code nor the plain-text source in `private/` is ever packaged. All 16 presentation pages, both films, the phone commentary and the quiz work offline. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
+The HTML includes the styles, scripts, images, Carlito fonts and their licence, and a salted verifier for the shared access code. The code itself and speaker details are excluded. All 16 presentation pages, both films, the phone commentary and the quiz work offline. Videos load directly from the adjacent files, without fetch-based background downloads. The advice links to external websites still need internet access.
 
 Keep all seventeen files together with their generated names. Re-running `make local` replaces the generated folder, so edit the source files rather than this copy. The folder is ignored by Git and excluded from the Netlify build. After changing the code or site, rebuild and redistribute the offline copy; existing copies do not update automatically.
 
@@ -39,15 +39,13 @@ Netlify's [Python dependency installation](https://docs.netlify.com/build/config
 
 Visitors enter the shared access code directly on the World Window page. Matching ignores case and spaces at either end. Successful entry is remembered for this browser tab's session; a new session asks again. If storage is unavailable, entry still works, but refreshing asks again. The World Window is the landing page: an animated dot-globe drawn on a canvas by `world.js` (no images or libraries) beside the form, honouring reduced-motion preferences and pausing when the tab is hidden. After a successful entry the same globe appears on the presentation's first slide, and the presentation opens at slide 1.
 
-The code is stored nowhere in this repository or the published site. Entering it decrypts `speaker.enc.json`, sealed with AES-GCM under a key derived from the code with PBKDF2-SHA256 (300,000 iterations); a wrong code simply fails to decrypt. That decryption is the check that admits a visitor, so the file stays published even though no page displays its contents.
+The website and offline edition check the shared code against a dedicated verifier. `access-verifier.json` contains a random salt, the PBKDF2-SHA256 parameters (300,000 iterations) and a 32-byte hash. Neither version needs speaker information.
 
-The presentation names nobody. Page 1 is bylined with the date alone and page 2 is the agenda, so there are no personal details in the markup for a scraper to read or for the sealed file to supply. Anything still inside `speaker.enc.json` is readable by everyone who has the shared code, so keep personal text out of `private/speaker.json` as well.
+To change the code, run `make access-code` and type the new code twice at the hidden prompts. The previous `make private` command remains an alias. Run `make test` and `make build`, commit only the new `access-verifier.json` for a code change and push to `main`. Use `make local` to regenerate offline copies. Already distributed copies keep their original code. Never commit the code or include it in a commit message.
 
-To set or change the code, or the details: keep the plain text in `private/speaker.json` (ignored by Git; copy `private/speaker.example.json` to start), then run `make private`, type the code when asked (or pass `ACCESS_CODE=...`), rebuild and deploy. Anyone with the old code must be given the new one. Because the whole repository is public, never commit the plain-text file or the code, and remember that codes used before this scheme remain visible in Git history, so choose a fresh one.
+Each section loads its script on first use. Opening the presentation never starts a video download. Code verification needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a masked password field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
 
-Each section loads its script on first use. Opening the presentation never starts a video download. Decryption needs Web Crypto, which browsers provide on HTTPS and on localhost; the local preview serves on 127.0.0.1. Invalid or empty codes show a readable error; an interrupted player-script download can be retried. The access page uses a masked password field, large controls and no emoji. The film's play icons use SVG/CSS shapes.
-
-This is a lightweight entry screen, **not authentication**. The static HTML and videos remain publicly accessible, and a short code can be guessed offline against the sealed file, so it deters casual scraping rather than a determined attacker. The site remains a static Netlify Drop package without a backend.
+This is a lightweight entry screen, **not authentication**. The static HTML and videos remain publicly accessible, and a short code can be guessed offline against the public verifier, so it deters casual scraping rather than a determined attacker. The site remains a static Netlify Drop package without a backend.
 
 ## Presentation and navigation
 
@@ -95,7 +93,7 @@ ffmpeg -i IN.m4v -map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf 23 -profil
 
 ## Netlify Drop
 
-Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the six scripts (`access.js`, `world.js`, `presentation.js`, `app.js`, `qr.js`, `quiz.js`), the sealed `speaker.enc.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, the phone films and their portrait versions, three QR videos and nine quiz clips. The source `.pptx` and `private/speaker.json` are not published. There is no server to deploy and no build command needed on Netlify. The package is approximately 219 MiB.
+Run `make build`, then drag the **dist folder** into Netlify Drop. It contains `index.html`, the stylesheet, the six scripts (`access.js`, `world.js`, `presentation.js`, `app.js`, `qr.js`, `quiz.js`), `access-verifier.json`, the presentation fonts in `assets/fonts/` with their licence, posters, bookmark icons, Netlify response headers, the phone films and their portrait versions, three QR videos and nine quiz clips. The source `.pptx` and local files in `private/` are excluded. There is no server to deploy and no build command needed on Netlify. The package is approximately 219 MiB.
 
 Only an explicit list of public files is copied. Source scripts, tests, local memory and other hidden files are excluded. A missing required asset fails the build before replacing an existing dist folder. Rebuilding replaces generated dist contents, so edit the source files rather than dist.
 
@@ -184,7 +182,7 @@ Edit `index.html` for page and choice wording, `styles.css` for appearance and `
 
 ## Checks
 
-`make test` covers the film player, the access code and section routing (including decryption and on-demand script loading), presentation navigation, and packaging. The regression checks use Node.js’s built-in test runner and Python’s standard library through uv:
+`make test` covers the film player, the access code and section routing (including code verification and on-demand script loading), presentation navigation, and packaging. The regression checks use Node.js’s built-in test runner and Python’s standard library through uv:
 
 ```sh
 make test

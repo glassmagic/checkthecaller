@@ -21,6 +21,5 @@ __pycache__/
 /checkthecaller-site-stats.pdf
 /local_12Dec2026_updated.zip
 
-# The presenter's plain-text details stay local; only speaker.enc.json is published.
-private/*
-!private/speaker.example.json
+# Keep any legacy local speaker files out of Git.
+/private/

@@ -1,17 +1,27 @@
-const { test, before } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
-const { encrypt } = require('../scripts/private.cjs');
+const { createVerifier } = require('../scripts/access-code.cjs');
 const script = fs.readFileSync(path.join(__dirname, '../access.js'), 'utf8');
 
-// The tests seal their own fixture with a code that exists nowhere else.
+// Only a throwaway code is used here, independent of the published verifier.
 const CODE = 'TEST-CODE';
-const FIELDS = { name: 'Test Presenter', greeting: 'Hello, I’m Test', role: 'Tester', bio: 'A bio.', note: 'A note.' };
-let payload;
-before(async () => { payload = await encrypt(FIELDS, CODE, 1000); });
+const verifier = createVerifier(CODE);
+
+test('the verifier contains only a salted code hash and its parameters', () => {
+  assert.deepEqual(Object.keys(verifier).sort(), ['hash', 'iterations', 'kdf', 'salt']);
+  assert.equal(verifier.kdf, 'PBKDF2-SHA256');
+  assert.equal(verifier.iterations, 300000);
+  assert.equal(Buffer.from(verifier.salt, 'base64').length, 16);
+  assert.equal(Buffer.from(verifier.hash, 'base64').length, 32);
+  const another = createVerifier(CODE);
+  assert.notEqual(another.salt, verifier.salt);
+  assert.notEqual(another.hash, verifier.hash);
+  assert.throws(() => createVerifier('   '), /required/);
+});
 
 const IDS = ['start-screen', 'qr-start-screen', 'video-stage', 'qr-stage', 'access-form', 'access-code', 'access-error', 'access-submit', 'access-page', 'site-header', 'section-error',
   'open-film', 'open-presentation', 'presentation', 'deck-stage', 'deck-finish', 'slide-film-link', 'deck-open-film', 'deck-open-qr',
@@ -41,7 +51,6 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
       focus(options) { assert.equal(options.preventScroll, true); focused = id; },
     });
   }
-  const privates = ['name', 'name', 'greeting', 'role', 'bio', 'note'].map(field => ({ field, textContent: '', getAttribute(name) { assert.equal(name, 'data-private'); return this.field; } }));
   const $ = id => elements.get(id);
   const videos = ['experience', 'qr-experience', 'quiz-experience'].map(section => ({
     section, paused: false,
@@ -65,20 +74,20 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
   };
   let fetches = 0;
   const fetch = async url => {
-    assert.equal(url, 'speaker.enc.json');
+    assert.equal(url, 'access-verifier.json');
     fetches++;
     if (!fetchOk) throw new TypeError('Failed to fetch');
-    return { ok: true, json: async () => payload };
+    return { ok: true, json: async () => verifier };
   };
   vm.runInNewContext(script, {
-    TextEncoder, TextDecoder,
+    TextEncoder,
     window: {
       history: { replaceState(_state, _title, hash) { location.current = hash; } },
       checkTheCallerOffline: offline, sessionStorage: storage, location, fetch, crypto, atob: text => Buffer.from(text, 'base64').toString('binary'), addEventListener(event, fn) { (listeners[event] ??= []).push(fn); } },
     document: { getElementById: $, head: { append(node) { scripts.push(node); } },
       querySelectorAll(selector) {
-        assert.ok(['[data-private]', 'video'].includes(selector), `unexpected selector ${selector}`);
-        return selector === 'video' ? videos : privates;
+        assert.equal(selector, 'video');
+        return videos;
       },
       createElement(tag) { assert.equal(tag, 'script'); return { remove() { this.removed = true; } }; },
     },
@@ -91,30 +100,27 @@ function setup({ saved = null, blockedStorage = false, hash = '', fetchOk = true
   }
   const click = id => { assert.equal($(id).disabled, false, `${id} is disabled`); $(id).handlers.click(); };
   const visible = () => IDS.filter(id => ['access-page', 'presentation', 'experience', 'qr-experience', 'quiz-experience'].includes(id) && !$(id).hidden);
-  return { $, scripts, privates, videos, enter, click, visible, location, fetches: () => fetches, focused: () => focused, saved: () => saved };
+  return { $, scripts, videos, enter, click, visible, location, fetches: () => fetches, focused: () => focused, saved: () => saved };
 }
 
 test('entry starts locked: no personal details, no player, no presentation, no video', async () => {
-  const { visible, scripts, privates, fetches } = setup();
+  const { visible, scripts, fetches } = setup();
   await settle();
   assert.deepEqual(visible(), ['access-page']);
   assert.equal(scripts.length, 0);
   assert.equal(fetches(), 0);
-  assert.ok(privates.every(element => element.textContent === ''));
 });
 
-test('offline entry decrypts the embedded payload and starts each section only on demand', async () => {
+test('offline entry checks the embedded verifier and starts each section only on demand', async () => {
   const started = [];
-  const offline = { payload, sections: {
+  const offline = { verifier, sections: {
     film: () => started.push('film'), qr: () => started.push('qr'), presentation: () => started.push('presentation'),
     quiz: () => started.push('quiz'),
   } };
   const page = setup({ offline, fetchOk: false, blockedStorage: true });
   await page.enter('wrong');
   assert.deepEqual(page.visible(), ['access-page']);
-  assert.ok(page.privates.every(element => element.textContent === ''));
   await page.enter(CODE);
-  assert.equal(page.privates[0].textContent, FIELDS.name);
   assert.deepEqual(page.visible(), ['presentation']);
   assert.deepEqual(started, ['presentation']);
   page.click('open-film');
@@ -152,7 +158,7 @@ test('the quiz loads on demand, pauses on exit and reuses its script', async () 
 });
 
 test('empty and incorrect codes give a readable error and keep everything else hidden', async () => {
-  const { $, scripts, privates, enter, visible, focused } = setup();
+  const { $, scripts, enter, visible, focused } = setup();
   await enter('   ');
   assert.match($('access-error').textContent, /enter your access code/);
   await enter('incorrect');
@@ -162,23 +168,21 @@ test('empty and incorrect codes give a readable error and keep everything else h
   assert.equal($('access-submit').disabled, false);
   assert.equal(scripts.length, 0);
   assert.deepEqual(visible(), ['access-page']);
-  assert.ok(privates.every(element => element.textContent === ''), 'a wrong code reveals nothing');
   $('access-code').handlers.input();
   assert.equal($('access-error').hidden, true);
 });
 
-test('the code ignores case and outer spaces, decrypts the personal details, opens the deck and remembers this session', async () => {
-  const { scripts, privates, enter, visible, saved, focused } = setup();
+test('the code ignores case and outer spaces, opens the deck and remembers this session', async () => {
+  const { scripts, enter, visible, saved, focused } = setup();
   await enter(' test-code ');
   assert.deepEqual(scripts.map(s => s.src), ['presentation.js']);
   scripts[0].onload();
   assert.deepEqual(visible(), ['presentation']);
-  assert.deepEqual(privates.map(element => element.textContent), [FIELDS.name, FIELDS.name, FIELDS.greeting, FIELDS.role, FIELDS.bio, FIELDS.note]);
   assert.equal(saved(), CODE);
   assert.equal(focused(), 'deck-stage');
 });
 
-test('the sealed file is fetched once per page and a network failure is reported without revealing anything', async () => {
+test('the verifier is fetched once per page and a network failure is reported without revealing anything', async () => {
   const offline = setup({ fetchOk: false });
   await offline.enter(CODE);
   assert.match(offline.$('access-error').textContent, /Could not check your code/);
@@ -188,6 +192,16 @@ test('the sealed file is fetched once per page and a network failure is reported
   await online.enter('wrong');
   await online.enter(CODE);
   assert.equal(online.fetches(), 1);
+});
+
+test('a malformed or legacy verifier cannot unlock the site', async () => {
+  for (const invalid of [{ data: 'legacy' }, { ...verifier, hash: '' }, { ...verifier, iterations: 0 }]) {
+    const page = setup({ offline: { verifier: invalid } });
+    await page.enter(CODE);
+    assert.deepEqual(page.visible(), ['access-page']);
+    assert.match(page.$('access-error').textContent, /Could not check your code/);
+    assert.equal(page.saved(), null);
+  }
 });
 
 test('a browser without Web Crypto is told so', async () => {
@@ -272,13 +286,12 @@ test('a link straight to a page or to the film opens it once the code is entered
   assert.equal(filmLink.scripts[0].src, 'app.js');
 });
 
-test('a remembered session reopens the deck only if its code still decrypts the current file', async () => {
+test('a remembered session reopens the deck only if its code matches the current verifier', async () => {
   const remembered = setup({ saved: CODE });
   await settle();
   assert.equal(remembered.scripts[0].src, 'presentation.js');
   remembered.scripts[0].onload();
   assert.deepEqual(remembered.visible(), ['presentation']);
-  assert.equal(remembered.privates[0].textContent, FIELDS.name);
   const stale = setup({ saved: 'OLD-CODE' });
   await settle();
   assert.deepEqual(stale.visible(), ['access-page']);

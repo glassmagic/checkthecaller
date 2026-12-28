@@ -1,12 +1,9 @@
-/* A shared-code entry screen, not authentication: the pages and videos remain public.
-   The presenter's personal details are the exception: they are published only as
-   speaker.enc.json, sealed with the code (PBKDF2-SHA256 then AES-GCM, see
-   scripts/private.cjs). Entering the code is the decryption, so the code itself is
-   stored nowhere in the site. Keep this file and scripts/private.cjs in step. */
+/* Shared-code entry for the public site. Keep the verifier format and
+   normalisation in sync with scripts/access-code.cjs. */
 (() => {
   'use strict';
   const STORAGE_KEY = 'checkthecaller-access';
-  const PRIVATE_URL = 'speaker.enc.json';
+  const VERIFIER_URL = 'access-verifier.json';
   // Each section's script downloads only when that section is first opened, so
   // choosing the presentation never starts a video download.
   const SCRIPTS = { film: 'app.js', qr: 'qr.js', quiz: 'quiz.js', presentation: 'presentation.js' };
@@ -15,34 +12,37 @@
   const ready = new Set();
   let unlocked = false;
   let pending = null;
-  // make local embeds only the sealed payload and deferred section initialisers.
+  // make local embeds only the verifier and deferred section initialisers.
   const offline = window.checkTheCallerOffline;
-  let payload = offline?.payload ?? null;
+  let verifier = offline?.verifier ?? null;
   let checking = false;
 
   const normalise = code => code.trim().toUpperCase();
   const bytes = text => Uint8Array.from(window.atob(text), character => character.charCodeAt(0));
-  async function loadPayload() {
-    if (payload) return payload;
-    const response = await window.fetch(PRIVATE_URL);
+  async function loadVerifier() {
+    if (verifier) return verifier;
+    const response = await window.fetch(VERIFIER_URL);
     if (!response.ok) throw new Error('unavailable');
-    payload = await response.json();
-    return payload;
+    verifier = await response.json();
+    return verifier;
   }
-  async function unseal(code) {
+  async function matchesCode(code) {
     const subtle = window.crypto?.subtle;
     if (!subtle) throw new Error('unsupported');
-    const sealed = await loadPayload();
-    const material = await subtle.importKey('raw', new TextEncoder().encode(normalise(code)), 'PBKDF2', false, ['deriveKey']);
-    const key = await subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(sealed.salt), iterations: sealed.iterations }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const plain = await subtle.decrypt({ name: 'AES-GCM', iv: bytes(sealed.iv) }, key, bytes(sealed.data));
-    return JSON.parse(new TextDecoder().decode(plain));
-  }
-  function fill(fields) {
-    for (const element of document.querySelectorAll('[data-private]')) element.textContent = fields[element.getAttribute('data-private')] ?? '';
+    const { kdf, iterations, salt, hash } = await loadVerifier();
+    const saltBytes = bytes(salt);
+    const expected = bytes(hash);
+    if (kdf !== 'PBKDF2-SHA256' || iterations !== 300000 || saltBytes.length !== 16 || expected.length !== 32) {
+      throw new Error('invalid verifier');
+    }
+    const material = await subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+    const result = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations }, material, 256);
+    const actual = new Uint8Array(result);
+    let difference = 0;
+    for (let i = 0; i < actual.length; i++) difference |= actual[i] ^ expected[i];
+    return difference === 0;
   }
   function messageFor(error) {
-    if (error.name === 'OperationError') return 'That code was not recognised. Please check it and try again.';
     if (error.message === 'unsupported') return 'This browser cannot open the site. Please use an up-to-date browser such as Safari, Chrome, Edge or Firefox.';
     return offline
       ? 'Could not check your code. Please reopen the HTML file and try again.'
@@ -62,11 +62,17 @@
     checking = true;
     setEntryBusy(true);
     try {
-      fill(await unseal(code));
-      unlock(normalise(code));
+      const candidate = normalise(code);
+      if (await matchesCode(candidate)) {
+        unlock(candidate);
+      } else if (!quiet) {
+        $('access-code').setAttribute('aria-invalid', 'true');
+        showError('That code was not recognised. Please check it and try again.');
+        $('access-code').focus({ preventScroll: true });
+      }
     } catch (error) {
       if (!quiet) {
-        $('access-code').setAttribute('aria-invalid', String(error.name === 'OperationError'));
+        $('access-code').setAttribute('aria-invalid', 'false');
         showError(messageFor(error));
         $('access-code').focus({ preventScroll: true });
       }

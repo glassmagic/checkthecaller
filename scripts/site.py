@@ -25,7 +25,7 @@ QUIZ_FILES = tuple(f"assets/quiz/{subject}-{letter}.{extension}"
                    for letter in "abc" for extension in ("mp4", "jpg"))
 PUBLIC_FILES = (
     "world.js",
-    "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "speaker.enc.json", "_headers", "_redirects",
+    "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "access-verifier.json", "_headers", "_redirects",
     "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",
     "assets/fonts/Carlito-Regular.woff2", "assets/fonts/Carlito-Bold.woff2", "assets/fonts/OFL.txt",
@@ -39,7 +39,7 @@ VIDEO_FILES = tuple(name for name in PUBLIC_FILES if name.endswith(('.mp4', '.m4
 
 
 def local_html():
-    """Embed public resources; retain encrypted details and lazy player startup."""
+    """Embed public resources; include the access verifier and lazy player startup."""
     document = (ROOT / 'index.html').read_text(encoding='utf-8')
     styles = (ROOT / 'styles.css').read_text(encoding='utf-8')
     scripts = {name: (ROOT / name).read_text(encoding='utf-8')
@@ -56,8 +56,8 @@ def local_html():
             scripts = {key: value.replace(name, uri) for key, value in scripts.items()}
     for name in VIDEO_FILES:
         scripts = {key: value.replace(name, Path(name).name) for key, value in scripts.items()}
-    sealed = json.loads((ROOT / 'speaker.enc.json').read_text(encoding='utf-8'))
-    bootstrap = ('window.checkTheCallerOffline = {payload: ' + json.dumps(sealed) +
+    verifier = json.loads((ROOT / 'access-verifier.json').read_text(encoding='utf-8'))
+    bootstrap = ('window.checkTheCallerOffline = {verifier: ' + json.dumps(verifier) +
                  ', sections: {film: function () {\n' + scripts['app.js'] +
                  '\n}, qr: function () {\n' + scripts['qr.js'] +
                  '\n}, quiz: function () {\n' + scripts['quiz.js'] +

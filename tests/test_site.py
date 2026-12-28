@@ -33,7 +33,10 @@ class SiteTests(unittest.TestCase):
 
     def test_build_copies_only_public_files_and_can_be_repeated(self):
         (self.root / ".private").write_text("do not publish")
+        (self.root / "speaker.enc.json").write_text("legacy data")
         result = self.build()
+        self.assertTrue((result / "access-verifier.json").exists())
+        self.assertFalse((result / "speaker.enc.json").exists())
         self.assertEqual({str(p.relative_to(result)) for p in result.rglob("*") if p.is_file()}, set(site.PUBLIC_FILES))
         (result / "stale.txt").write_text("old")
         self.build()
@@ -60,7 +63,7 @@ class SiteTests(unittest.TestCase):
     def local_sources(self):
         for name in ('index.html', 'styles.css', 'access.js', 'world.js', 'app.js', 'qr.js', 'quiz.js', 'presentation.js'):
             (self.root / name).write_bytes((self.original_root / name).read_bytes())
-        (self.root / 'speaker.enc.json').write_text(json.dumps({'data': 'sealed-fixture'}))
+        (self.root / 'access-verifier.json').write_text(json.dumps({'hash': 'verifier-fixture'}))
 
     def test_local_contains_only_html_and_unchanged_adjacent_videos(self):
         self.local_sources()
@@ -73,7 +76,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((output / Path(name).name).read_bytes(), (self.root / name).read_bytes())
         document = (output / 'index.html').read_text()
         self.assertNotIn('NEVER INCLUDE THIS', document)
-        self.assertIn('sealed-fixture', document)
+        self.assertNotIn('speaker.enc.json', document)
+        self.assertNotIn('data-private', document)
+        self.assertIn('verifier-fixture', document)
         self.assertIn('data:font/woff2;base64,', document)
         self.assertIn('id="font-licence"', document)
         self.assertNotIn('assets/', document)
@@ -105,7 +110,7 @@ class SiteTests(unittest.TestCase):
         self.local_sources()
         output = self.local()
         previous = (output / 'index.html').read_bytes()
-        (self.root / 'speaker.enc.json').write_text('invalid JSON')
+        (self.root / 'access-verifier.json').write_text('invalid JSON')
         with self.assertRaises(ValueError):
             self.local()
         self.assertEqual((output / 'index.html').read_bytes(), previous)
@@ -122,7 +127,7 @@ class SiteTests(unittest.TestCase):
 
     def test_local_escapes_script_end_tags_in_embedded_data(self):
         self.local_sources()
-        (self.root / 'speaker.enc.json').write_text(json.dumps({'data': '</script><script>alert(1)</script>'}))
+        (self.root / 'access-verifier.json').write_text(json.dumps({'hash': '</script><script>alert(1)</script>'}))
         document = (self.local() / 'index.html').read_text()
         self.assertEqual(document.count('</script>'), 1)
         self.assertIn(r'<\/script>', document)
