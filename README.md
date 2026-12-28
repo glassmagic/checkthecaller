@@ -101,13 +101,13 @@ Only an explicit list of public files is copied. Source scripts, tests, local me
 
 Source repository: [glassmagic/checkthecaller](https://github.com/glassmagic/checkthecaller). The remote is `https://github.com/glassmagic/checkthecaller.git`.
 
-Production: [staysaferonline.co.uk](https://staysaferonline.co.uk), also served at [checkthecaller.netlify.app](https://checkthecaller.netlify.app). Manage the site in the [Netlify dashboard](https://app.netlify.com/projects/checkthecaller). It belongs to the same Netlify team as Playgraze (`adampowell-is`), with site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`.
+Production: [staysaferonline.info](https://staysaferonline.info), also served at [checkthecaller.netlify.app](https://checkthecaller.netlify.app). Manage the site in the [Netlify dashboard](https://app.netlify.com/projects/checkthecaller). It belongs to the same Netlify team as Playgraze (`adampowell-is`), with site ID `bbc760d7-a824-4ee4-9035-3de1f74e4ac3`.
 
 Changes are committed directly to `main` (no feature branches or pull requests since October 2026): make the change, run the checks, commit and push, and the push triggers the Netlify production build. The initial import seeded the empty repository's `main` branch.
 
 Netlify is connected directly to GitHub, so no GitHub Actions deployment workflow or deployment token in the repository is needed. Settings are stored in Netlify, as they are for Playgraze:
 
-PR previews use `https://deploy-preview-<PR number>--checkthecaller.netlify.app`. Netlify is configured to add their status and URL to the GitHub PR. The primary custom domain is `staysaferonline.co.uk`; the former domain `checkthecaller.co.uk` (and `www`) stays attached as an alias and `_redirects` sends it there with a 301. DNS for both is managed at Fasthosts.
+PR previews use `https://deploy-preview-<PR number>--checkthecaller.netlify.app`. Netlify is configured to add their status and URL to the GitHub PR. The primary domain is `staysaferonline.info`. Netlify retains `staysaferonline.co.uk`, `checkthecaller.co.uk` and their `www` addresses as aliases. The 301 rules in `_redirects` preserve link paths. Fasthosts manages DNS for all three domains.
 
 Repository events are delivered through the Netlify GitHub App, which must have access to `checkthecaller`. There is no repository-level Netlify webhook; the old legacy webhook prevented builds and was removed when the repository was re-linked. Native GitHub App notifications report build status, checks and preview links. No Actions deployment workflow is needed.
 

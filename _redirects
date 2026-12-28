@@ -1,4 +1,5 @@
-# The site moved from checkthecaller.co.uk to staysaferonline.co.uk on 19 December 2026.
-# Netlify serves every alias domain the same content, so send old addresses to the new one.
-https://checkthecaller.co.uk/*      https://staysaferonline.co.uk/:splat  301!
-https://www.checkthecaller.co.uk/*  https://staysaferonline.co.uk/:splat  301!
+# Keep existing bookmarks and printed links working on the primary domain.
+https://staysaferonline.co.uk/*      https://staysaferonline.info/:splat  301!
+https://www.staysaferonline.co.uk/*  https://staysaferonline.info/:splat  301!
+https://checkthecaller.co.uk/*       https://staysaferonline.info/:splat  301!
+https://www.checkthecaller.co.uk/*   https://staysaferonline.info/:splat  301!
