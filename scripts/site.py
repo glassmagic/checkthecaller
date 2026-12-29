@@ -26,7 +26,7 @@ QUIZ_FILES = tuple(f"assets/quiz/{subject}-{letter}.{extension}"
 PUBLIC_FILES = (
     "world.js",
     "index.html", "styles.css", "app.js", "qr.js", "quiz.js", "access.js", "presentation.js", "access-verifier.json", "_headers", "_redirects",
-    "assets/check-the-caller.svg", "assets/check-the-caller.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
+    "assets/stay-safer-online.svg", "assets/stay-safer-online.png", "assets/poster.jpg", "assets/poster-portrait.jpg",
     "assets/qr-poster.jpg", "assets/click-to-pay.jpg",
     "assets/fonts/Carlito-Regular.woff2", "assets/fonts/Carlito-Bold.woff2", "assets/fonts/OFL.txt",
     "assets/portrait-right.mp4", "assets/portrait-wrong.mp4",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 52 52">
+  <title>Stay Safer Online</title>
+  <rect x="-2" y="-2" width="52" height="52" rx="13" fill="#0b1c36"/>
+  <g fill="none" stroke="#ffdb89" stroke-width="4.3" stroke-linecap="round" transform="rotate(42 24 24)">
+    <path d="M25.5 6.07A10 10 0 0 1 40 15V27a10 10 0 0 1-20 0v-8.5"/>
+    <path d="M25.5 6.07A10 10 0 0 1 40 15V27a10 10 0 0 1-20 0v-8.5" transform="rotate(180 24 24)"/>
+  </g>
+</svg>
